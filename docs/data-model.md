@@ -69,28 +69,32 @@ and a deleted row's object can be found without a reverse lookup on the URL.
 
 One video wall output: a grid shape, a rotation speed, and a look.
 
-| Column                                                           | Default               |
-| ---------------------------------------------------------------- | --------------------- |
-| `layout` (`grid`, `carousel`, `single`)                          | `grid`                |
-| `column_count`, `row_count`                                      | 3 × 2                 |
-| `rotation_interval_ms`                                           | 8000                  |
-| `transition` (`fade`, `slide`, `none`), `transition_duration_ms` | `fade`, 600           |
-| `show_metrics`, `show_timestamp`, `show_platform_badge`          | off, on, on           |
-| `show_body`, `show_author`                                       | on, on                |
-| `adaptive_grid`, `minimum_column_count`                          | off, 1                |
-| `submission_code_position` (`hidden`, or a corner)               | `hidden`              |
-| `theme`                                                          | `DEFAULT_BOARD_THEME` |
-| `is_live`                                                        | false                 |
+| Column                                                                                   | Default               |
+| ---------------------------------------------------------------------------------------- | --------------------- |
+| `layout` (`grid`, `carousel`, `single`)                                                  | `grid`                |
+| `column_count`, `row_count`                                                              | 3 × 2                 |
+| `rotation_interval_ms`                                                                   | 8000                  |
+| `transition` (`fade`, `slide`, `wipe`, `zoom`, `flip`, `none`), `transition_duration_ms` | `fade`, 600           |
+| `show_metrics`, `show_timestamp`, `show_platform_badge`                                  | off, on, on           |
+| `show_body`, `show_author`                                                               | on, on                |
+| `adaptive_grid`, `minimum_column_count`                                                  | off, 1                |
+| `submission_code_position` (`hidden`, or a corner)                                       | `hidden`              |
+| `theme`                                                                                  | `DEFAULT_BOARD_THEME` |
+| `is_live`                                                                                | false                 |
 
 A post's text or author appears on an output only when the board shows it and the post does not
 hide it: the board switches act on every post, and the post flags on one post on every board.
 
-With `adaptive_grid` on, `column_count` and `row_count` are maximums and each page is fitted to the
-posts it holds; `$lib/board/arrangement.ts` describes how.
+With `adaptive_grid` on, `column_count` and `row_count` are maximums and the grid is fitted to the
+posts on screen; `$lib/board/arrangement.ts` describes how.
 
 `theme` is a JSON column holding a `BoardTheme`: background, surface, text and accent colours, a
 font family, a text scale and a corner radius. The output turns these into CSS custom
 properties, so the wall's look is data rather than code.
+
+An output shows as many posts as it has cells and, every `rotation_interval_ms`, swaps the one that
+has been up longest for the next in the running order, animated with `transition`;
+`$lib/board/rotation.ts` describes how.
 
 At most one board has `is_live` set. `setLiveBoard` clears and sets in one transaction to keep it
 that way.

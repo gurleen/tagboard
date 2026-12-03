@@ -30,6 +30,7 @@
 		SUBMISSION_CODE_POSITIONS,
 		type SubmissionCodePosition
 	} from '$lib/database/schema';
+	import { TRANSITION_LABELS } from '$lib/board/transitions';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
 	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
@@ -224,7 +225,7 @@
 				{/if}
 
 				<div class="space-y-1.5">
-					<Label for="board-interval">Rotation interval (seconds)</Label>
+					<Label for="board-interval">Seconds between swaps</Label>
 					<Input
 						id="board-interval"
 						type="number"
@@ -246,10 +247,12 @@
 						value={record.transition}
 						onValueChange={(value) => patch('transition', value as BoardPatch['transition'])}
 					>
-						<Select.Trigger id="board-transition">{record.transition}</Select.Trigger>
+						<Select.Trigger id="board-transition"
+							>{TRANSITION_LABELS[record.transition]}</Select.Trigger
+						>
 						<Select.Content>
 							{#each BOARD_TRANSITIONS as transition (transition)}
-								<Select.Item value={transition}>{transition}</Select.Item>
+								<Select.Item value={transition}>{TRANSITION_LABELS[transition]}</Select.Item>
 							{/each}
 						</Select.Content>
 					</Select.Root>

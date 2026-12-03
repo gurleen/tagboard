@@ -128,9 +128,9 @@
 						<Card.Description>
 							{board.layout === 'grid'
 								? `${board.columnCount} × ${board.rowCount} grid`
-								: board.layout} · {pageSize(board)} per page · {Math.round(
+								: board.layout} · {pageSize(board)} on screen · swaps every {Math.round(
 								board.rotationIntervalMs / 1000
-							)}s rotation
+							)}s
 						</Card.Description>
 					</Card.Header>
 					<Card.Footer class="gap-2">

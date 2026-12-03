@@ -172,8 +172,11 @@ export const media = sqliteTable(
 export const BOARD_LAYOUTS = ['grid', 'carousel', 'single'] as const;
 export type BoardLayout = (typeof BOARD_LAYOUTS)[number];
 
-/** Animation between one page of posts and the next. */
-export const BOARD_TRANSITIONS = ['fade', 'slide', 'none'] as const;
+/**
+ * How a post leaves its cell and the next one arrives. `fade` is a crossfade and
+ * `none` a cut; `$lib/board/transitions` draws each.
+ */
+export const BOARD_TRANSITIONS = ['fade', 'slide', 'wipe', 'zoom', 'flip', 'none'] as const;
 export type BoardTransition = (typeof BOARD_TRANSITIONS)[number];
 
 /**
@@ -231,9 +234,9 @@ export const board = sqliteTable(
 		rowCount: integer('row_count').notNull().default(2),
 
 		/**
-		 * Treats the column and row counts as maximums and fits each page to the posts
-		 * it holds: pages are filled evenly, and a row with fewer posts stretches them
-		 * across the width rather than leaving empty cells. See `$lib/board/arrangement`.
+		 * Treats the column and row counts as maximums and fits the grid to the posts
+		 * on screen: a row with fewer posts stretches them across the width rather
+		 * than leaving empty cells. See `$lib/board/arrangement`.
 		 */
 		adaptiveGrid: integer('adaptive_grid', { mode: 'boolean' }).notNull().default(false),
 		/**
@@ -242,7 +245,7 @@ export const board = sqliteTable(
 		 */
 		minimumColumnCount: integer('minimum_column_count').notNull().default(1),
 
-		/** Dwell time per page of posts before the grid advances. */
+		/** Time between swaps: every interval, the post up longest gives way to the next. */
 		rotationIntervalMs: integer('rotation_interval_ms').notNull().default(8000),
 		transition: text('transition', { enum: BOARD_TRANSITIONS }).notNull().default('fade'),
 		transitionDurationMs: integer('transition_duration_ms').notNull().default(600),

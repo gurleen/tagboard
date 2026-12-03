@@ -1,19 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { fade, fly } from 'svelte/transition';
-	import type { TransitionConfig } from 'svelte/transition';
 	import BoardPostTile from '$lib/components/board-post-tile.svelte';
 	import SubmissionCode from '$lib/components/submission-code.svelte';
 	import { LIVE_OUTPUT_TARGET, readOutputState, recordOutputAired } from '$lib/board/output';
 	import {
-		balancedPageRange,
 		rowColumnCount,
 		rowLengths,
 		splitIntoRows,
 		type ArrangementLimits
 	} from '$lib/board/arrangement';
-	import { pageSize, type BoardRecord } from '$lib/database/records';
+	import {
+		advanceRotation,
+		cellContents,
+		INITIAL_ROTATION_POSITION,
+		rotates,
+		type RotationPosition
+	} from '$lib/board/rotation';
+	import { swap, type SwapParameters } from '$lib/board/transitions';
+	import { pageSize, type BoardEntryRecord, type BoardRecord } from '$lib/database/records';
 	import { DEFAULT_BOARD_THEME, type BoardTheme } from '$lib/database/schema';
 
 	/**
@@ -40,7 +45,8 @@
 	let loaded = $state(false);
 	/** Set when the server refuses the key, so the wall says why it went blank. */
 	let refused = $state(false);
-	let pageIndex = $state(0);
+	/** Where the rotation stands; see `$lib/board/rotation`. */
+	let rotation = $state<RotationPosition>(INITIAL_ROTATION_POSITION);
 	let signature = '';
 
 	const theme = $derived<BoardTheme>({ ...DEFAULT_BOARD_THEME, ...(record?.theme ?? {}) });
@@ -53,25 +59,21 @@
 		record ? Math.max(0, pageSize(record) - pinnedEntries.length) : 0
 	);
 
-	const pageCount = $derived(
-		rotatingSlotCount > 0 && rotatingEntries.length > 0
-			? Math.ceil(rotatingEntries.length / rotatingSlotCount)
-			: 1
-	);
+	const rotating = $derived(rotates(rotatingEntries.length, rotatingSlotCount));
 
 	/** Adaptive arrangement applies to every layout but `single`, which is one post by definition. */
 	const adaptive = $derived(record ? record.adaptiveGrid && record.layout !== 'single' : false);
 
+	/** The post in each cell, pinned posts first. */
 	const visibleEntries = $derived.by(() => {
 		if (!record) return [];
 		if (rotatingSlotCount === 0) return pinnedEntries.slice(0, pageSize(record));
-		const { start, end } = adaptive
-			? balancedPageRange(rotatingEntries.length, pageCount, pageIndex)
-			: {
-					start: (pageIndex % pageCount) * rotatingSlotCount,
-					end: (pageIndex % pageCount) * rotatingSlotCount + rotatingSlotCount
-				};
-		return [...pinnedEntries, ...rotatingEntries.slice(start, end)];
+		return [...pinnedEntries, ...cellContents(rotatingEntries, rotatingSlotCount, rotation)];
+	});
+
+	const swapParameters = $derived<SwapParameters>({
+		kind: record?.transition ?? 'fade',
+		duration: record?.transitionDurationMs ?? 0
 	});
 
 	const columnCount = $derived(
@@ -111,10 +113,11 @@
 		const nextSignature = describe(next);
 		if (nextSignature === signature) return;
 
+		// The rotation keeps its place: a post added or removed elsewhere in the
+		// running order should not reshuffle every cell on the wall.
 		signature = nextSignature;
 		record = next;
-		pageIndex = 0;
-		markAired();
+		markAired(visibleEntries.map((entry) => entry.id));
 	}
 
 	/** A compact description of everything on screen, used to detect real changes. */
@@ -135,17 +138,19 @@
 		});
 	}
 
-	/** Counts the posts now on screen as aired. Failures here must never stop the rotation. */
-	function markAired() {
-		const entryIds = visibleEntries.map((entry) => entry.id);
+	/** Counts posts as aired. Failures here must never stop the rotation. */
+	function markAired(entryIds: string[]) {
 		if (entryIds.length === 0) return;
 		recordOutputAired(target, key, entryIds).catch(() => {});
 	}
 
+	/** Swaps the post that has been up longest for the next one in the running order. */
 	function advance() {
-		if (pageCount <= 1) return;
-		pageIndex = (pageIndex + 1) % pageCount;
-		markAired();
+		if (!rotating) return;
+		const next = advanceRotation(rotation, rotatingEntries.length, rotatingSlotCount);
+		rotation = next.position;
+		const arrived = visibleEntries[pinnedEntries.length + next.changedCell];
+		if (arrived) markAired([arrived.id]);
 	}
 
 	onMount(() => {
@@ -156,17 +161,10 @@
 
 	$effect(() => {
 		const interval = record?.rotationIntervalMs ?? 0;
-		if (interval <= 0 || pageCount <= 1) return;
+		if (interval <= 0 || !rotating) return;
 		const timer = setInterval(advance, interval);
 		return () => clearInterval(timer);
 	});
-
-	/** Applies whichever transition the board is configured for. */
-	function pageTransition(node: Element, { duration }: { duration: number }): TransitionConfig {
-		if (record?.transition === 'fade') return fade(node, { duration });
-		if (record?.transition === 'slide') return fly(node, { duration, y: 32 });
-		return { duration: 0 };
-	}
 </script>
 
 <svelte:head>
@@ -205,37 +203,46 @@
 			<div class="standby-note">This board has no posts yet.</div>
 		</div>
 	{:else}
+		<!--
+			Cells are keyed by position, not by post, so a cell stays put and only its
+			contents change: the post leaving and the one arriving overlap inside it for
+			the length of the transition.
+		-->
+		{#snippet cell(entry: BoardEntryRecord, board: BoardRecord)}
+			<div class="cell">
+				{#key entry.id}
+					<div class="slot" in:swap={swapParameters} out:swap={swapParameters}>
+						<BoardPostTile record={entry.post} {board} />
+					</div>
+				{/key}
+			</div>
+		{/snippet}
+
 		<div class="stage">
-			{#key pageIndex}
-				{#if adaptive}
-					<div
-						class="adaptive grid"
-						style:grid-template-rows="repeat({visibleRows.length}, minmax(0, 1fr))"
-						transition:pageTransition={{ duration: record.transitionDurationMs }}
-					>
-						{#each visibleRows as row, rowIndex (rowIndex)}
-							<div class="row" style:--row-columns={rowColumnCount(row.length, arrangementLimits)}>
-								{#each row as entry (entry.id)}
-									<div class="cell">
-										<BoardPostTile record={entry.post} board={record} />
-									</div>
-								{/each}
-							</div>
-						{/each}
-					</div>
-				{:else}
-					<div
-						class="grid"
-						style:grid-template-columns="repeat({columnCount}, minmax(0, 1fr))"
-						style:grid-template-rows="repeat({rowCount}, minmax(0, 1fr))"
-						transition:pageTransition={{ duration: record.transitionDurationMs }}
-					>
-						{#each visibleEntries as entry (entry.id)}
-							<BoardPostTile record={entry.post} board={record} />
-						{/each}
-					</div>
-				{/if}
-			{/key}
+			{#if adaptive}
+				<div
+					class="adaptive grid"
+					style:grid-template-rows="repeat({visibleRows.length}, minmax(0, 1fr))"
+				>
+					{#each visibleRows as row, rowIndex (rowIndex)}
+						<div class="row" style:--row-columns={rowColumnCount(row.length, arrangementLimits)}>
+							{#each row as entry, index (index)}
+								{@render cell(entry, record)}
+							{/each}
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<div
+					class="grid"
+					style:grid-template-columns="repeat({columnCount}, minmax(0, 1fr))"
+					style:grid-template-rows="repeat({rowCount}, minmax(0, 1fr))"
+				>
+					{#each visibleEntries as entry, index (index)}
+						{@render cell(entry, record)}
+					{/each}
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -267,26 +274,40 @@
 	}
 
 	/*
-	 * The page is laid out against the stage rather than inside its flow. A grid
+	 * The grid is laid out against the stage rather than inside its flow. A grid
 	 * whose own height is a percentage of a content-sized parent has no definite
 	 * height to divide, so its `1fr` rows fall back to sizing themselves to the
 	 * tallest post in each one and the last row is pushed off the screen. Taken
 	 * out of flow against a stage of known height, the rows divide the screen as
-	 * configured, and two pages can still occupy the same space while one
-	 * transitions into the other.
+	 * configured.
 	 */
 	.grid {
 		position: absolute;
 		display: grid;
-		/* Each post is drawn at the top of its cell at its own height rather than
-		   stretched to fill the row. */
-		align-items: start;
 		gap: 1em;
 		inset: 0;
 	}
 
 	/*
-	 * An adaptive page is a column of rows, each as tall as the others. A row's
+	 * A cell is a fixed box the posts swap inside. Each post is drawn at the top of
+	 * it at its own height, and the outgoing and incoming posts are stacked over
+	 * each other while they swap. Anything that slides or zooms past the edge is
+	 * cut off at the cell rather than drawn over its neighbours.
+	 */
+	.cell {
+		position: relative;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.slot {
+		position: absolute;
+		inset: 0;
+	}
+
+	/*
+	 * An adaptive grid is a column of rows, each as tall as the others. A row's
 	 * posts share its width equally, or a `--row-columns` share of it when the row
 	 * holds fewer posts than the minimum, centred.
 	 */
@@ -301,10 +322,8 @@
 		gap: 1em;
 	}
 
-	.cell {
-		/* The tile inside keeps its own height, topped out at the row's. */
+	.row > .cell {
 		height: 100%;
-		min-width: 0;
 		flex: 0 0 calc((100% - (var(--row-columns) - 1) * 1em) / var(--row-columns));
 	}
 

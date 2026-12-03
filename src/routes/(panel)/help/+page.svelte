@@ -123,15 +123,16 @@
 			<h3>Layout and timing</h3>
 			<p>
 				The <em>grid</em> layout fills the screen with columns and rows of posts. <em>Carousel</em>
-				is a single row, and <em>single</em> shows one post at a time. The rotation interval is how long
-				each page stays up, and the transition is how one page gives way to the next. If every post fits
-				on one page, nothing rotates.
+				is a single row, and <em>single</em> shows one post at a time. Posts don't change all at once.
+				Every few seconds (you set how many), the post that's been up longest swaps out for the next one
+				in line, so the wall changes one tile at a time. The transition is how the swap looks: crossfade,
+				slide, wipe, zoom, flip, or a straight cut. If every post fits on screen, nothing swaps.
 			</p>
 			<p>
-				A fixed grid leaves holes when a page has fewer posts than cells. Turn on
+				A fixed grid leaves holes when there are fewer posts than cells. Turn on
 				<strong>Adaptive grid</strong> to stop that. Columns and rows then become upper limits, posts
-				are spread evenly across pages (seven posts on a six-cell board show as four and three, not six
-				and one), and a short row stretches its posts across the width.
+				are spread evenly across rows (five posts on a three-column board show as three and two), and
+				a short row stretches its posts across the width.
 			</p>
 			<p>
 				A stretched post can get very wide, though. <strong>Minimum posts per row</strong> puts a cap
