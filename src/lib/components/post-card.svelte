@@ -120,12 +120,12 @@
 		{#if isResolving}
 			<div class="flex items-center gap-2 text-xs text-muted-foreground">
 				<Spinner size="sm" />
-				<span>Retrieving post…</span>
+				<span>Fetching post…</span>
 			</div>
 		{:else if hasFailed}
 			<div class="flex items-start gap-2 rounded-sm bg-destructive/10 p-2 text-xs text-destructive">
 				<Icon icon={TriangleAlertIcon} intent="danger" size="standard" class="mt-0.5 shrink-0" />
-				<span>{record.resolutionError ?? 'The post could not be retrieved.'}</span>
+				<span>{record.resolutionError ?? "Couldn't fetch this post."}</span>
 			</div>
 		{/if}
 

@@ -88,7 +88,7 @@
 	async function regenerateSubmission() {
 		try {
 			submissionKey = await regenerateSubmissionKey();
-			toast.success('Submission link replaced. Outputs pick up the new code within seconds.');
+			toast.success('Submission link replaced.');
 		} catch (error) {
 			toast.error(describeError(error));
 		}
@@ -100,7 +100,7 @@
 		try {
 			const records = await listPosts({});
 			for (const record of records) await cacheMediaForPost(record.id);
-			toast.success('Media storage rebuilt.');
+			toast.success('Finished downloading missing media.');
 			await refresh();
 		} catch (error) {
 			toast.error(describeError(error));
@@ -122,9 +122,6 @@
 <div class="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
 	<div>
 		<Text class="text-xl font-semibold sm:text-2xl">Settings</Text>
-		<Text class="text-sm text-muted-foreground">
-			Board output, public submissions, retrieval providers, and media storage.
-		</Text>
 	</div>
 
 	<BoardOutputCard {outputKey} />
@@ -133,9 +130,8 @@
 		<Card.Header>
 			<Card.Title>Output key</Card.Title>
 			<Card.Description>
-				Every output URL carries this key, because OBS cannot sign in. Anyone holding an output URL
-				can watch that output, and nothing more. Regenerating the key stops every output URL copied
-				before it, including the ones already in OBS.
+				OBS can't sign in, so every output URL includes this key. Regenerating it breaks every
+				output URL you've already copied, including the ones in OBS.
 			</Card.Description>
 		</Card.Header>
 		<Card.Footer>
@@ -152,7 +148,7 @@
 					<AlertDialog.Header>
 						<AlertDialog.Title>Regenerate the output key?</AlertDialog.Title>
 						<AlertDialog.Description>
-							Every output URL in use stops showing the board until it is replaced with a new one.
+							Outputs using an old URL stop working until you paste in a new one.
 						</AlertDialog.Description>
 					</AlertDialog.Header>
 					<AlertDialog.Footer>
@@ -176,9 +172,8 @@
 		<Card.Header>
 			<Card.Title>Public submissions</Card.Title>
 			<Card.Description>
-				Anyone with this link can send a photo and a caption into the review queue. A board shows it
-				as a QR code when its submission code is placed in a corner. Replacing the link stops the
-				old one, and every code already scanned, from working.
+				Anyone with this link can send a photo and caption to the review queue. Boards show it as a
+				QR code once you pick a corner for it.
 			</Card.Description>
 		</Card.Header>
 		<Card.Content class="space-y-4">
@@ -227,8 +222,8 @@
 					<AlertDialog.Header>
 						<AlertDialog.Title>Replace the submission link?</AlertDialog.Title>
 						<AlertDialog.Description>
-							The current link and QR code stop accepting photos. Outputs show the new code on their
-							next poll.
+							The old link and QR code stop working. Outputs switch to the new code within a few
+							seconds.
 						</AlertDialog.Description>
 					</AlertDialog.Header>
 					<AlertDialog.Footer>
@@ -251,10 +246,6 @@
 	<Card.Root>
 		<Card.Header>
 			<Card.Title>Retrieval providers</Card.Title>
-			<Card.Description>
-				A configured provider fills in author, text and media from a pasted link. A link it cannot
-				retrieve is still recorded and can be retried or completed by hand.
-			</Card.Description>
 		</Card.Header>
 		<Card.Content class="space-y-2">
 			{#each providers as provider (provider.platform)}
@@ -277,8 +268,8 @@
 		<Card.Header>
 			<Card.Title>Media storage</Card.Title>
 			<Card.Description>
-				Avatars and attachments are copied into R2 when a post is added, so the output never waits
-				on a platform's CDN or loses an image when its link expires.
+				Tagboard keeps its own copy of every photo and video, so the wall never depends on the
+				original links.
 			</Card.Description>
 		</Card.Header>
 		<Card.Content class="flex flex-wrap items-center gap-4">

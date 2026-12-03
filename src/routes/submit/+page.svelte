@@ -85,22 +85,24 @@
 	<div>
 		<h1 class="text-2xl font-semibold">Share a photo</h1>
 		<p class="text-sm text-muted-foreground">
-			Send a photo and a caption. Once it has been reviewed, it may appear on the screen.
+			Send a photo with a caption. Someone looks at each one before it goes up on the screen.
 		</p>
 	</div>
 
 	{#if !status}
 		<div class="flex justify-center p-12"><Spinner /></div>
 	{:else if status.status === 'refused'}
-		<p class="text-sm">This link is no longer valid. Scan the code on the screen again.</p>
+		<p class="text-sm">This link has expired. Scan the code on the screen again.</p>
 	{:else if status.status === 'closed'}
-		<p class="text-sm">Photos are not being accepted right now.</p>
+		<p class="text-sm">We're not taking photos right now.</p>
 	{:else if status.status === 'unavailable'}
-		<p class="text-sm">The page could not reach the server. Check your connection and reload.</p>
+		<p class="text-sm">Couldn't connect. Check your signal and reload the page.</p>
 	{:else if sent}
 		<div class="flex flex-col items-center gap-3 py-8 text-center">
 			<CircleCheckIcon class="size-10 text-success" />
-			<p class="text-base font-medium">Thanks — your photo has been sent for review.</p>
+			<p class="text-base font-medium">
+				Thanks! Your photo is in. If it's picked, you'll see it on the screen.
+			</p>
 			<Button variant="secondary" size="lg" onclick={startOver}>Send another</Button>
 		</div>
 	{:else}

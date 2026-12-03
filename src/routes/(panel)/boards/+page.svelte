@@ -61,21 +61,21 @@
 		return change(async () => {
 			const board = await createBoard(newBoardName);
 			newBoardName = '';
-			toast.success(`Created “${board.name}”.`);
+			toast.success(`Created "${board.name}".`);
 		});
 	}
 
 	function goLive(board: Board) {
 		return change(async () => {
 			await setLiveBoard(board.isLive ? null : board.id);
-			toast.success(board.isLive ? 'Board taken off air.' : `“${board.name}” is on air.`);
+			toast.success(board.isLive ? 'Board taken off air.' : `"${board.name}" is on air.`);
 		});
 	}
 
 	function remove(board: Board) {
 		return change(async () => {
 			await deleteBoard(board.id);
-			toast.info('Board deleted. Its posts stay in the library.');
+			toast.info('Board deleted. Its posts are still in the library.');
 		});
 	}
 
@@ -83,7 +83,7 @@
 		if (!outputKey) return;
 		return copyToClipboard(
 			outputUrl(page.url.origin, board.id, outputKey),
-			`Output URL for “${board.name}”`
+			`Output URL for "${board.name}"`
 		);
 	}
 </script>
@@ -91,10 +91,6 @@
 <div class="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
 	<div>
 		<Text class="text-xl font-semibold sm:text-2xl">Boards</Text>
-		<Text class="text-sm text-muted-foreground">
-			Each board is one video wall output: a grid shape, a rotation speed and a look. One board is
-			on air at a time, and every board can also be shown on its own output URL.
-		</Text>
 	</div>
 
 	<BoardOutputCard {outputKey} />
@@ -113,7 +109,7 @@
 		<NonIdealState
 			icon={LayoutGridIcon}
 			title="No boards yet"
-			description="Create a board, then add approved posts to it from the library."
+			description="Create one above, then add approved posts to it from the library."
 		/>
 	{:else}
 		<div class="grid gap-3 sm:grid-cols-2">

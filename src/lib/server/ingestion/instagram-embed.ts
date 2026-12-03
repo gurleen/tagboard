@@ -91,7 +91,7 @@ class InstagramEmbedFetcher implements PostFetcher {
 		if (!root) {
 			throw new PostUnavailableError(
 				text(embed.querySelector('.EmbedBrokenMedia .ebmMessage')) ||
-					'Instagram did not return this post. It may be deleted, private, or from a disabled account.'
+					"Instagram didn't return this post. It may have been deleted, or the account may be private or disabled."
 			);
 		}
 
@@ -148,7 +148,7 @@ class InstagramEmbedFetcher implements PostFetcher {
  */
 async function requestEmbed(shortcode: string): Promise<string> {
 	if (!SHORTCODE.test(shortcode)) {
-		throw new ProviderRequestError(`"${shortcode}" is not an Instagram post shortcode.`);
+		throw new ProviderRequestError(`"${shortcode}" isn't a valid Instagram post ID.`);
 	}
 
 	const response = await fetch(`${ENDPOINT_ORIGIN}/p/${shortcode}/embed/captioned/`, {
@@ -161,9 +161,7 @@ async function requestEmbed(shortcode: string): Promise<string> {
 		}
 	});
 	if (!response.ok) {
-		throw new ProviderRequestError(
-			`the Instagram embed endpoint answered with status ${response.status}`
-		);
+		throw new ProviderRequestError(`Instagram returned an error (status ${response.status}).`);
 	}
 	return response.text();
 }

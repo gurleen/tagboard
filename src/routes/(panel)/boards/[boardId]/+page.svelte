@@ -197,8 +197,8 @@
 						<Label for="board-adaptive">Adaptive grid</Label>
 					</div>
 					<Text class="text-xs text-muted-foreground">
-						Fits each page to the posts it holds, so there are no empty cells: pages are filled
-						evenly, and a row with fewer posts stretches them across the width.
+						Columns and rows become limits, and short rows stretch to fill the width, so the wall
+						never shows an empty cell.
 					</Text>
 				</div>
 
@@ -218,7 +218,7 @@
 								)}
 						/>
 						<Text class="text-xs text-muted-foreground">
-							Caps how wide one post can grow. A row with fewer posts is centred.
+							Keeps a lone post from stretching across the whole screen. Shorter rows are centred.
 						</Text>
 					</div>
 				{/if}
@@ -309,9 +309,8 @@
 			<Card.Header>
 				<Card.Title>Submission code</Card.Title>
 				<Card.Description>
-					A QR code in one corner of the output, linking to a page where anyone can send a photo and
-					a caption. Submissions arrive in the review queue; none reaches the board unless it is
-					approved. Open, close and revoke the link on the Settings page.
+					A QR code people can scan to send you a photo. Photos go to the review queue first. You
+					can close or replace the link in Settings.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content>
@@ -342,7 +341,7 @@
 			<Card.Header>
 				<Card.Title>Running order</Card.Title>
 				<Card.Description>
-					Posts rotate in this order. Pinned posts hold their cell instead of rotating out.
+					Posts rotate in this order. A pinned post stays on screen the whole time.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content>

@@ -32,6 +32,6 @@ export async function copyToClipboard(text: string, description: string): Promis
 		await navigator.clipboard.writeText(text);
 		toast.success(`${description} copied.`);
 	} catch (error) {
-		toast.error(`Could not copy: ${describeError(error)}`);
+		toast.error(`Couldn't copy: ${describeError(error)}`);
 	}
 }

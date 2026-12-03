@@ -22,10 +22,8 @@
 	<Card.Header>
 		<Card.Title>Board output</Card.Title>
 		<Card.Description>
-			Add a Browser source in OBS, or any other player that renders a web page, and paste this URL
-			into it. It always shows the board on air. Set the source to the size of the wall — 1920 ×
-			1080 for a full HD output. Each board also has a URL of its own, which shows that board
-			whether it is on air or not.
+			Paste this into a Browser source in OBS, sized to the wall (1920 × 1080 for full HD). It
+			always shows whichever board is on air. Each board also has its own URL on the Boards page.
 		</Card.Description>
 	</Card.Header>
 	<Card.Content>

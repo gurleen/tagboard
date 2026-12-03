@@ -13,7 +13,7 @@ import { isOutputKey } from '$lib/server/repository/settings';
 /** Refuses the request unless it carries the current output key. */
 export async function authorizeOutput(url: URL): Promise<void> {
 	if (!(await isOutputKey(url.searchParams.get('key')))) {
-		error(403, 'This output URL is not valid. Copy a fresh one from the control panel.');
+		error(403, 'This output URL has expired. Copy a new one from the control panel.');
 	}
 }
 

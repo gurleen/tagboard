@@ -94,10 +94,6 @@
 	<div class="flex items-start justify-between gap-4">
 		<div>
 			<Text class="text-xl font-semibold sm:text-2xl">Review queue</Text>
-			<Text class="text-sm text-muted-foreground">
-				Approve a post to make it eligible for a board. Rejecting keeps the record so the same link
-				is not reviewed twice.
-			</Text>
 		</div>
 		<div class="flex shrink-0 items-center gap-2">
 			{#if queue.cachingCount > 0}
@@ -121,8 +117,8 @@
 	{:else if records.length === 0}
 		<NonIdealState
 			icon={InboxIcon}
-			title="The queue is empty"
-			description="Paste an X or Instagram link, or compose a post by hand, to put something in front of the operator."
+			title="Nothing to review"
+			description="New posts show up here. Paste a link, or write one yourself."
 		>
 			{#snippet action()}
 				<Button onclick={() => (dialogOpen = true)}>

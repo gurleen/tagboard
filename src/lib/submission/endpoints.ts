@@ -73,7 +73,10 @@ export async function sendSubmission(
 			body: form
 		});
 	} catch {
-		return { status: 'rejected', message: 'The photo could not be sent. Check your connection.' };
+		return {
+			status: 'rejected',
+			message: "Couldn't send your photo. Check your connection and try again."
+		};
 	}
 
 	if (response.ok) return { status: 'accepted' };
@@ -81,7 +84,7 @@ export async function sendSubmission(
 		.json()
 		.then((body: { message?: string }) => body.message)
 		.catch(() => undefined);
-	return { status: 'rejected', message: message ?? 'The photo could not be sent.' };
+	return { status: 'rejected', message: message ?? "Couldn't send your photo. Try again." };
 }
 
 /** Longest edge, in pixels, the page scales a photo down to before sending it. */

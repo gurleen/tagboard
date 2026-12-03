@@ -17,7 +17,7 @@ export class FetcherNotConfiguredError extends Error {
 		readonly providerName: string
 	) {
 		super(
-			`The ${providerName} provider is not available, so ${platform} posts cannot be retrieved automatically. Add the post by hand, or check the provider list in Settings.`
+			`The ${providerName} provider isn't set up, so ${platform} posts can't be fetched. Write the post by hand, or check Settings.`
 		);
 		this.name = 'FetcherNotConfiguredError';
 	}
@@ -25,7 +25,7 @@ export class FetcherNotConfiguredError extends Error {
 
 export class FetcherUnavailableError extends Error {
 	constructor(readonly platform: Platform) {
-		super(`No fetcher is registered for the ${platform} platform.`);
+		super(`Tagboard can't fetch ${platform} posts.`);
 		this.name = 'FetcherUnavailableError';
 	}
 }

@@ -17,7 +17,7 @@ export type PostReference = {
 
 export class UnrecognisedPermalinkError extends Error {
 	constructor(readonly input: string) {
-		super(`"${input}" is not a recognised X or Instagram post link.`);
+		super(`"${input}" isn't an X or Instagram post link.`);
 		this.name = 'UnrecognisedPermalinkError';
 	}
 }

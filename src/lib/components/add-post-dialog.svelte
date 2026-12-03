@@ -67,7 +67,7 @@
 			}
 
 			if (created > 0)
-				toast.success(`${created} post${created === 1 ? '' : 's'} added for review.`);
+				toast.success(`Added ${created} post${created === 1 ? '' : 's'} to the queue.`);
 			if (duplicates > 0)
 				toast.info(
 					`${duplicates} link${duplicates === 1 ? ' was' : 's were'} already in the library.`
@@ -85,7 +85,7 @@
 
 	/** Individual download failures are recorded on the media rows; this is the request itself failing. */
 	function reportCachingFailure(error: unknown) {
-		toast.error(`Media could not be cached: ${describeError(error)}`);
+		toast.error(`Couldn't download media: ${describeError(error)}`);
 	}
 
 	async function submitManual() {
@@ -103,7 +103,7 @@
 			});
 			void cacheMediaForPost(record.id).then(() => onadded?.(), reportCachingFailure);
 
-			toast.success('Post added for review.');
+			toast.success('Added to the queue.');
 			resetFields();
 			open = false;
 			onadded?.();
@@ -119,9 +119,6 @@
 	<Dialog.Content class="sm:max-w-lg">
 		<Dialog.Header>
 			<Dialog.Title>Add post</Dialog.Title>
-			<Dialog.Description>
-				Added posts enter the review queue. Nothing reaches a board until it is approved.
-			</Dialog.Description>
 		</Dialog.Header>
 
 		<Tabs.Root value="paste">
@@ -143,13 +140,13 @@
 
 				{#if invalidPermalinks.length > 0}
 					<p class="text-xs text-destructive">
-						Not recognised: {invalidPermalinks.join(', ')}
+						These aren't X or Instagram post links: {invalidPermalinks.join(', ')}
 					</p>
 				{/if}
 
 				<p class="text-xs text-muted-foreground">
-					A link that cannot be retrieved is still saved, with its author handle, and marked as
-					failed so it can be retried. The post can also be composed by hand on the other tab.
+					If Tagboard can't fetch a post, it saves it anyway so you can retry later, or you can
+					write it yourself on the Compose tab.
 				</p>
 
 				<Dialog.Footer>

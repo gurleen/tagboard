@@ -11,9 +11,6 @@
 <div class="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
 	<div>
 		<Text class="text-xl font-semibold sm:text-2xl">Help</Text>
-		<Text class="text-sm text-muted-foreground">
-			How to get posts from the internet onto the wall, and what to check when they don't show up.
-		</Text>
 	</div>
 
 	<nav aria-label="Contents" class="border border-border p-4">

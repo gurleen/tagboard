@@ -26,14 +26,14 @@ const submissionFields = v.object({
 /** Refuses the request unless it carries the current submission key. */
 export async function authorizeSubmission(url: URL): Promise<void> {
 	if (!(await isSubmissionKey(url.searchParams.get('key')))) {
-		error(403, 'This link is no longer valid. Scan the code on the screen again.');
+		error(403, 'This link has expired. Scan the code on the screen again.');
 	}
 }
 
 /** Refuses the request while the operator has closed submissions. */
 export async function requireSubmissionsOpen(): Promise<void> {
 	if (!(await submissionsOpen())) {
-		error(409, 'Photos are not being accepted right now.');
+		error(409, "We're not taking photos right now.");
 	}
 }
 
@@ -53,7 +53,7 @@ export async function readSubmission(request: Request): Promise<SubmittedPostInp
 	try {
 		form = await request.formData();
 	} catch {
-		error(400, 'The submission could not be read.');
+		error(400, 'Something went wrong reading your photo. Try again.');
 	}
 
 	const fields = v.safeParse(submissionFields, {
@@ -73,7 +73,7 @@ export async function readSubmission(request: Request): Promise<SubmittedPostInp
 
 	const bytes = new Uint8Array(await image.arrayBuffer());
 	const contentType = identifyImage(bytes);
-	if (!contentType) error(415, 'Send a JPEG, PNG, GIF or WebP photo.');
+	if (!contentType) error(415, "That file type isn't supported. Try a JPEG, PNG, GIF or WebP.");
 
 	return {
 		authorName: fields.output.authorName || ANONYMOUS_AUTHOR_NAME,
@@ -83,7 +83,7 @@ export async function readSubmission(request: Request): Promise<SubmittedPostInp
 }
 
 function tooLargeMessage(): string {
-	return `That photo is larger than ${MAXIMUM_IMAGE_BYTE_LENGTH / (1024 * 1024)} MB.`;
+	return `That photo is too big. The limit is ${MAXIMUM_IMAGE_BYTE_LENGTH / (1024 * 1024)} MB.`;
 }
 
 type AcceptedImageContentType = (typeof ACCEPTED_IMAGE_CONTENT_TYPES)[number];

@@ -189,7 +189,7 @@
 		<div class="standby">
 			<div class="standby-mark">Tagboard</div>
 			<div class="standby-note">
-				This output URL is not valid. Copy a fresh one from the control panel.
+				This output URL has expired. Copy a new one from the control panel.
 			</div>
 		</div>
 	{:else if !record}

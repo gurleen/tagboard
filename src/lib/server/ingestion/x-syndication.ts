@@ -88,7 +88,7 @@ class XSyndicationFetcher implements PostFetcher {
 		if (payload.__typename !== 'Tweet') {
 			throw new PostUnavailableError(
 				payload.tombstone?.text?.text?.trim() ||
-					'X did not return this post. It may be deleted, protected, or from a suspended account.'
+					"X didn't return this post. It may have been deleted, or the account may be protected or suspended."
 			);
 		}
 
@@ -132,7 +132,7 @@ class XSyndicationFetcher implements PostFetcher {
  */
 async function requestPost(postId: string): Promise<SyndicationResponse> {
 	if (!/^\d+$/.test(postId)) {
-		throw new ProviderRequestError(`"${postId}" is not a numeric X status id.`);
+		throw new ProviderRequestError(`"${postId}" isn't a valid X post ID.`);
 	}
 
 	const url = new URL(ENDPOINT);
@@ -142,9 +142,7 @@ async function requestPost(postId: string): Promise<SyndicationResponse> {
 
 	const response = await fetch(url, { headers: { 'User-Agent': BROWSER_USER_AGENT } });
 	if (!response.ok) {
-		throw new ProviderRequestError(
-			`the X syndication endpoint answered with status ${response.status}`
-		);
+		throw new ProviderRequestError(`X returned an error (status ${response.status}).`);
 	}
 	return response.json();
 }

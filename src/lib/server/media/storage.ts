@@ -35,7 +35,7 @@ export type StoredAsset = {
 
 export class MediaDownloadError extends Error {
 	constructor(readonly status: number) {
-		super(`media download failed with status ${status}`);
+		super(`Download failed (status ${status}).`);
 		this.name = 'MediaDownloadError';
 	}
 }

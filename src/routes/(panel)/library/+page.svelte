@@ -96,7 +96,7 @@
 	function remove(record: PostRecord) {
 		return change(async () => {
 			await deletePost(record.id);
-			toast.info('Post deleted along with its cached media.');
+			toast.info('Post deleted.');
 		});
 	}
 
@@ -109,9 +109,6 @@
 	<div class="flex items-start justify-between gap-4">
 		<div>
 			<Text class="text-xl font-semibold sm:text-2xl">Library</Text>
-			<Text class="text-sm text-muted-foreground">
-				Every post the panel has seen, whatever its verdict.
-			</Text>
 		</div>
 		<Button onclick={() => (dialogOpen = true)}>
 			<PlusIcon />
@@ -177,7 +174,7 @@
 		<NonIdealState
 			icon={LibraryIcon}
 			title="Nothing matches"
-			description="Widen the filters, or add a post from a link or by hand."
+			description="Try a different search or filter."
 		/>
 	{:else}
 		<div class="space-y-3">

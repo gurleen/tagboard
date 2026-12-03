@@ -112,7 +112,7 @@ export async function ingestPermalink(input: string): Promise<IngestionOutcome> 
 export async function retryResolution(postId: string): Promise<PostRecord> {
 	const record = await requirePost(postId);
 	if (!record.platformPostId || !record.permalink) {
-		throw new Error('This post was composed by hand and has nothing to re-fetch.');
+		throw new Error("This post was written by hand, so there's nothing to fetch.");
 	}
 
 	await database()
