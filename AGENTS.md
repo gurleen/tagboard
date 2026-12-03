@@ -87,5 +87,4 @@ bun run format
 bun run build      # must succeed; it is what Wrangler deploys
 ```
 
-`bun run lint` reports pre-existing errors in the vendored `src/lib/components/ui/**` components and
-the showcase route. Do not let new ones accumulate in code you write.
+`bun run lint` reports pre-existing errors in the vendored `src/lib/components/ui/**` components. Do not let new ones accumulate in code you write.

@@ -8,6 +8,7 @@
 	import { copyToClipboard, describeError } from '$lib/utils';
 	import { setLiveBoard } from '$lib/remote/boards.remote';
 	import { outputKey } from '$lib/remote/settings.remote';
+	import { HELP_SECTIONS } from '$lib/help/sections';
 
 	/** Runs an output command, reporting a failure to the operator. */
 	async function attempt(action: () => Promise<unknown>) {
@@ -75,7 +76,15 @@
 	<Menubar.Menu>
 		<Menubar.Trigger>Help</Menubar.Trigger>
 		<Menubar.Content>
-			<Menubar.Item onSelect={() => goto(resolve('/showcase'))}>Component showcase</Menubar.Item>
+			<Menubar.Item onSelect={() => goto(resolve('/help'))}>Documentation</Menubar.Item>
+			<Menubar.Separator />
+			{#each HELP_SECTIONS.slice(1) as section (section.id)}
+				<!-- A fragment on a resolved route, which the rule cannot see through. -->
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<Menubar.Item onSelect={() => goto(`${resolve('/help')}#${section.id}`)}>
+					{section.title}
+				</Menubar.Item>
+			{/each}
 		</Menubar.Content>
 	</Menubar.Menu>
 </Menubar.Root>

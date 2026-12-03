@@ -11,7 +11,7 @@
 	import LibraryIcon from '@lucide/svelte/icons/library';
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
 	import SettingsIcon from '@lucide/svelte/icons/settings';
-	import ComponentIcon from '@lucide/svelte/icons/component';
+	import CircleHelpIcon from '@lucide/svelte/icons/circle-help';
 
 	const operationItems = [
 		{ title: 'Review queue', href: resolve('/'), icon: InboxIcon },
@@ -21,7 +21,7 @@
 
 	const systemItems = [
 		{ title: 'Settings', href: resolve('/settings'), icon: SettingsIcon },
-		{ title: 'Component reference', href: resolve('/showcase'), icon: ComponentIcon }
+		{ title: 'Help', href: resolve('/help'), icon: CircleHelpIcon }
 	];
 
 	function isCurrent(href: string): boolean {
