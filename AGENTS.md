@@ -48,13 +48,18 @@ joining. This is deliberate; see the note on `attachMediaToAll` in
 - The schema is declared once, in `src/lib/database/schema.ts`. Change it there, then generate a
   migration. Never hand-edit a file in `drizzle/`.
 - Wrangler applies `drizzle/` to D1: `bun run db:migrate:local`, then `bun run db:migrate:remote`
-  before deploying a schema change. drizzle-kit's own `push` and `migrate` are not wired up.
+  before pushing a schema change to `main`, which deploys it. drizzle-kit's own `push` and `migrate`
+  are not wired up.
 - Anything that must be atomic goes through `database().batch()`, which is one transaction on D1.
 - D1 refuses a statement with more than 100 bound parameters. Bind identifier lists through
   `identifierBatches`, and insert rows one statement apiece in a batch rather than in one multi-row
   insert.
 
 ## Working with the Worker
+
+- **Pushing to `main` deploys to production.** The Worker is connected to the repository through
+  Cloudflare's Git integration, which builds and deploys every commit that lands on `main`. Run the
+  checks under "Before finishing" before pushing, and treat a push as a release.
 
 - Bindings are declared in `wrangler.jsonc` and typed in `App.Platform` in `src/app.d.ts`. Server
   code reads them with `bindings()` from `$lib/server/environment`.
