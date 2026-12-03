@@ -79,6 +79,7 @@ One video wall output: a grid shape, a rotation speed, and a look.
 | `show_body`, `show_author`                                                               | on, on                |
 | `adaptive_grid`, `minimum_column_count`                                                  | off, 1                |
 | `submission_code_position` (`hidden`, or a corner)                                       | `hidden`              |
+| `submission_code_size` (`small`, `medium`, `large`, `extra-large`)                       | `medium`              |
 | `theme`                                                                                  | `DEFAULT_BOARD_THEME` |
 | `is_live`                                                                                | false                 |
 

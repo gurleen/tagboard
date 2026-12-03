@@ -181,8 +181,9 @@
 			<h2>Public submissions</h2>
 			<p>
 				People in the room can send you a photo and a caption by scanning a QR code on the wall. To
-				show the code, open a board and pick a corner under <strong>Submission code</strong>. Also
-				check that Accept submissions is on in Settings, under Public submissions.
+				show the code, open a board and pick a corner under <strong>Submission code</strong>. You
+				can set its size there too; go bigger if people will scan it from far away. Also check that
+				Accept submissions is on in Settings, under Public submissions.
 			</p>
 			<p>
 				Submissions arrive in the Review queue with a Submitted badge, and from then on they're

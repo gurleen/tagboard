@@ -247,7 +247,11 @@
 	{/if}
 
 	{#if record && submissionKey && record.submissionCodePosition !== 'hidden'}
-		<SubmissionCode position={record.submissionCodePosition} {submissionKey} />
+		<SubmissionCode
+			position={record.submissionCodePosition}
+			size={record.submissionCodeSize}
+			{submissionKey}
+		/>
 	{/if}
 </main>
 

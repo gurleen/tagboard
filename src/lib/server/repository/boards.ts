@@ -31,6 +31,7 @@ export type BoardPatch = Partial<
 		| 'adaptiveGrid'
 		| 'minimumColumnCount'
 		| 'submissionCodePosition'
+		| 'submissionCodeSize'
 		| 'theme'
 	>
 >;

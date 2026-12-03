@@ -28,6 +28,8 @@
 		BOARD_LAYOUTS,
 		BOARD_TRANSITIONS,
 		SUBMISSION_CODE_POSITIONS,
+		SUBMISSION_CODE_SIZES,
+		type SubmissionCodeSize,
 		type SubmissionCodePosition
 	} from '$lib/database/schema';
 	import { TRANSITION_LABELS } from '$lib/board/transitions';
@@ -46,6 +48,13 @@
 		'top-right': 'Top right',
 		'bottom-left': 'Bottom left',
 		'bottom-right': 'Bottom right'
+	};
+
+	const SUBMISSION_CODE_SIZE_LABELS: Record<SubmissionCodeSize, string> = {
+		small: 'Small',
+		medium: 'Medium',
+		large: 'Large',
+		'extra-large': 'Extra large'
 	};
 
 	let record = $state<BoardRecord | null>(null);
@@ -317,25 +326,45 @@
 				</Card.Description>
 			</Card.Header>
 			<Card.Content>
-				<div class="space-y-1.5 sm:max-w-xs">
-					<Label for="board-submission-code">Corner</Label>
-					<Select.Root
-						type="single"
-						value={record.submissionCodePosition}
-						onValueChange={(value) =>
-							patch('submissionCodePosition', value as SubmissionCodePosition)}
-					>
-						<Select.Trigger id="board-submission-code">
-							{SUBMISSION_CODE_POSITION_LABELS[record.submissionCodePosition]}
-						</Select.Trigger>
-						<Select.Content>
-							{#each SUBMISSION_CODE_POSITIONS as position (position)}
-								<Select.Item value={position}>
-									{SUBMISSION_CODE_POSITION_LABELS[position]}
-								</Select.Item>
-							{/each}
-						</Select.Content>
-					</Select.Root>
+				<div class="grid gap-4 sm:grid-cols-2">
+					<div class="space-y-1.5">
+						<Label for="board-submission-code">Corner</Label>
+						<Select.Root
+							type="single"
+							value={record.submissionCodePosition}
+							onValueChange={(value) =>
+								patch('submissionCodePosition', value as SubmissionCodePosition)}
+						>
+							<Select.Trigger id="board-submission-code">
+								{SUBMISSION_CODE_POSITION_LABELS[record.submissionCodePosition]}
+							</Select.Trigger>
+							<Select.Content>
+								{#each SUBMISSION_CODE_POSITIONS as position (position)}
+									<Select.Item value={position}>
+										{SUBMISSION_CODE_POSITION_LABELS[position]}
+									</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
+					<div class="space-y-1.5">
+						<Label for="board-submission-code-size">Size</Label>
+						<Select.Root
+							type="single"
+							value={record.submissionCodeSize}
+							disabled={record.submissionCodePosition === 'hidden'}
+							onValueChange={(value) => patch('submissionCodeSize', value as SubmissionCodeSize)}
+						>
+							<Select.Trigger id="board-submission-code-size">
+								{SUBMISSION_CODE_SIZE_LABELS[record.submissionCodeSize]}
+							</Select.Trigger>
+							<Select.Content>
+								{#each SUBMISSION_CODE_SIZES as size (size)}
+									<Select.Item value={size}>{SUBMISSION_CODE_SIZE_LABELS[size]}</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
 				</div>
 			</Card.Content>
 		</Card.Root>

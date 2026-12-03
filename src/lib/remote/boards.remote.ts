@@ -1,6 +1,11 @@
 import * as v from 'valibot';
 import { command } from '$app/server';
-import { BOARD_LAYOUTS, BOARD_TRANSITIONS, SUBMISSION_CODE_POSITIONS } from '$lib/database/schema';
+import {
+	BOARD_LAYOUTS,
+	BOARD_TRANSITIONS,
+	SUBMISSION_CODE_POSITIONS,
+	SUBMISSION_CODE_SIZES
+} from '$lib/database/schema';
 import * as boards from '$lib/server/repository/boards';
 
 /**
@@ -47,6 +52,7 @@ const boardPatch = v.partial(
 		adaptiveGrid: v.boolean(),
 		minimumColumnCount: count(8),
 		submissionCodePosition: v.picklist(SUBMISSION_CODE_POSITIONS),
+		submissionCodeSize: v.picklist(SUBMISSION_CODE_SIZES),
 		theme: boardTheme
 	})
 );

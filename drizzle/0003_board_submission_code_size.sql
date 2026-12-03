@@ -1,0 +1,1 @@
+ALTER TABLE `board` ADD `submission_code_size` text DEFAULT 'medium' NOT NULL;

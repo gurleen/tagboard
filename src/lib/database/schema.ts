@@ -192,6 +192,10 @@ export const SUBMISSION_CODE_POSITIONS = [
 ] as const;
 export type SubmissionCodePosition = (typeof SUBMISSION_CODE_POSITIONS)[number];
 
+/** How large the output draws the submission QR code. */
+export const SUBMISSION_CODE_SIZES = ['small', 'medium', 'large', 'extra-large'] as const;
+export type SubmissionCodeSize = (typeof SUBMISSION_CODE_SIZES)[number];
+
 /** Visual settings for a board, stored as one JSON column rather than a wide row. */
 export type BoardTheme = {
 	backgroundColor: string;
@@ -260,6 +264,9 @@ export const board = sqliteTable(
 		submissionCodePosition: text('submission_code_position', { enum: SUBMISSION_CODE_POSITIONS })
 			.notNull()
 			.default('hidden'),
+		submissionCodeSize: text('submission_code_size', { enum: SUBMISSION_CODE_SIZES })
+			.notNull()
+			.default('medium'),
 
 		theme: text('theme', { mode: 'json' })
 			.$type<BoardTheme>()
