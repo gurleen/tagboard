@@ -42,6 +42,10 @@ const boardPatch = v.partial(
 		showMetrics: v.boolean(),
 		showTimestamp: v.boolean(),
 		showPlatformBadge: v.boolean(),
+		showBody: v.boolean(),
+		showAuthor: v.boolean(),
+		adaptiveGrid: v.boolean(),
+		minimumColumnCount: count(8),
 		submissionCodePosition: v.picklist(SUBMISSION_CODE_POSITIONS),
 		theme: boardTheme
 	})

@@ -93,6 +93,11 @@ export const post = sqliteTable(
 		reviewedAt: integer('reviewed_at', { mode: 'timestamp_ms' }),
 		reviewNote: text('review_note'),
 
+		/** Leaves the post's text off every output, for a caption not fit to air. */
+		bodyHidden: integer('body_hidden', { mode: 'boolean' }).notNull().default(false),
+		/** Leaves the author's name, handle and avatar off every output. */
+		authorHidden: integer('author_hidden', { mode: 'boolean' }).notNull().default(false),
+
 		/** Operator flag marking a post worth returning to; independent of review. */
 		starred: integer('starred', { mode: 'boolean' }).notNull().default(false),
 
@@ -225,6 +230,18 @@ export const board = sqliteTable(
 		columnCount: integer('column_count').notNull().default(3),
 		rowCount: integer('row_count').notNull().default(2),
 
+		/**
+		 * Treats the column and row counts as maximums and fits each page to the posts
+		 * it holds: pages are filled evenly, and a row with fewer posts stretches them
+		 * across the width rather than leaving empty cells. See `$lib/board/arrangement`.
+		 */
+		adaptiveGrid: integer('adaptive_grid', { mode: 'boolean' }).notNull().default(false),
+		/**
+		 * Fewest posts an adaptive row is laid out for, which caps how wide one post
+		 * can grow. A row with fewer posts than this is centred instead.
+		 */
+		minimumColumnCount: integer('minimum_column_count').notNull().default(1),
+
 		/** Dwell time per page of posts before the grid advances. */
 		rotationIntervalMs: integer('rotation_interval_ms').notNull().default(8000),
 		transition: text('transition', { enum: BOARD_TRANSITIONS }).notNull().default('fade'),
@@ -233,6 +250,8 @@ export const board = sqliteTable(
 		showMetrics: integer('show_metrics', { mode: 'boolean' }).notNull().default(false),
 		showTimestamp: integer('show_timestamp', { mode: 'boolean' }).notNull().default(true),
 		showPlatformBadge: integer('show_platform_badge', { mode: 'boolean' }).notNull().default(true),
+		showBody: integer('show_body', { mode: 'boolean' }).notNull().default(true),
+		showAuthor: integer('show_author', { mode: 'boolean' }).notNull().default(true),
 
 		/** Corner of the output that carries the submission QR code. */
 		submissionCodePosition: text('submission_code_position', { enum: SUBMISSION_CODE_POSITIONS })

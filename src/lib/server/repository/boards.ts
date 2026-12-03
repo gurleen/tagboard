@@ -26,6 +26,10 @@ export type BoardPatch = Partial<
 		| 'showMetrics'
 		| 'showTimestamp'
 		| 'showPlatformBadge'
+		| 'showBody'
+		| 'showAuthor'
+		| 'adaptiveGrid'
+		| 'minimumColumnCount'
 		| 'submissionCodePosition'
 		| 'theme'
 	>

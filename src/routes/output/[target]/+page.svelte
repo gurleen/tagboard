@@ -6,6 +6,13 @@
 	import BoardPostTile from '$lib/components/board-post-tile.svelte';
 	import SubmissionCode from '$lib/components/submission-code.svelte';
 	import { LIVE_OUTPUT_TARGET, readOutputState, recordOutputAired } from '$lib/board/output';
+	import {
+		balancedPageRange,
+		rowColumnCount,
+		rowLengths,
+		splitIntoRows,
+		type ArrangementLimits
+	} from '$lib/board/arrangement';
 	import { pageSize, type BoardRecord } from '$lib/database/records';
 	import { DEFAULT_BOARD_THEME, type BoardTheme } from '$lib/database/schema';
 
@@ -52,11 +59,19 @@
 			: 1
 	);
 
+	/** Adaptive arrangement applies to every layout but `single`, which is one post by definition. */
+	const adaptive = $derived(record ? record.adaptiveGrid && record.layout !== 'single' : false);
+
 	const visibleEntries = $derived.by(() => {
 		if (!record) return [];
 		if (rotatingSlotCount === 0) return pinnedEntries.slice(0, pageSize(record));
-		const start = (pageIndex % pageCount) * rotatingSlotCount;
-		return [...pinnedEntries, ...rotatingEntries.slice(start, start + rotatingSlotCount)];
+		const { start, end } = adaptive
+			? balancedPageRange(rotatingEntries.length, pageCount, pageIndex)
+			: {
+					start: (pageIndex % pageCount) * rotatingSlotCount,
+					end: (pageIndex % pageCount) * rotatingSlotCount + rotatingSlotCount
+				};
+		return [...pinnedEntries, ...rotatingEntries.slice(start, end)];
 	});
 
 	const columnCount = $derived(
@@ -64,6 +79,17 @@
 	);
 	const rowCount = $derived(
 		record ? (record.layout === 'grid' ? Math.max(1, record.rowCount) : 1) : 1
+	);
+
+	const arrangementLimits = $derived<ArrangementLimits>({
+		maximumColumnCount: columnCount,
+		maximumRowCount: rowCount,
+		minimumColumnCount: record?.minimumColumnCount ?? 1
+	});
+
+	/** The current page split into rows, for an adaptive board. */
+	const visibleRows = $derived(
+		splitIntoRows(visibleEntries, rowLengths(visibleEntries.length, arrangementLimits))
 	);
 
 	/**
@@ -181,16 +207,34 @@
 	{:else}
 		<div class="stage">
 			{#key pageIndex}
-				<div
-					class="grid"
-					style:grid-template-columns="repeat({columnCount}, minmax(0, 1fr))"
-					style:grid-template-rows="repeat({rowCount}, minmax(0, 1fr))"
-					transition:pageTransition={{ duration: record.transitionDurationMs }}
-				>
-					{#each visibleEntries as entry (entry.id)}
-						<BoardPostTile record={entry.post} board={record} />
-					{/each}
-				</div>
+				{#if adaptive}
+					<div
+						class="adaptive grid"
+						style:grid-template-rows="repeat({visibleRows.length}, minmax(0, 1fr))"
+						transition:pageTransition={{ duration: record.transitionDurationMs }}
+					>
+						{#each visibleRows as row, rowIndex (rowIndex)}
+							<div class="row" style:--row-columns={rowColumnCount(row.length, arrangementLimits)}>
+								{#each row as entry (entry.id)}
+									<div class="cell">
+										<BoardPostTile record={entry.post} board={record} />
+									</div>
+								{/each}
+							</div>
+						{/each}
+					</div>
+				{:else}
+					<div
+						class="grid"
+						style:grid-template-columns="repeat({columnCount}, minmax(0, 1fr))"
+						style:grid-template-rows="repeat({rowCount}, minmax(0, 1fr))"
+						transition:pageTransition={{ duration: record.transitionDurationMs }}
+					>
+						{#each visibleEntries as entry (entry.id)}
+							<BoardPostTile record={entry.post} board={record} />
+						{/each}
+					</div>
+				{/if}
 			{/key}
 		</div>
 	{/if}
@@ -239,6 +283,29 @@
 		align-items: start;
 		gap: 1em;
 		inset: 0;
+	}
+
+	/*
+	 * An adaptive page is a column of rows, each as tall as the others. A row's
+	 * posts share its width equally, or a `--row-columns` share of it when the row
+	 * holds fewer posts than the minimum, centred.
+	 */
+	.adaptive {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.row {
+		display: flex;
+		min-height: 0;
+		justify-content: center;
+		gap: 1em;
+	}
+
+	.cell {
+		/* The tile inside keeps its own height, topped out at the row's. */
+		height: 100%;
+		min-width: 0;
+		flex: 0 0 calc((100% - (var(--row-columns) - 1) * 1em) / var(--row-columns));
 	}
 
 	.standby {

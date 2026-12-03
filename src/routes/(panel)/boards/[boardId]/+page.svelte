@@ -162,7 +162,7 @@
 				</div>
 
 				<div class="space-y-1.5">
-					<Label for="board-columns">Columns</Label>
+					<Label for="board-columns">{record.adaptiveGrid ? 'Maximum columns' : 'Columns'}</Label>
 					<Input
 						id="board-columns"
 						type="number"
@@ -175,7 +175,7 @@
 				</div>
 
 				<div class="space-y-1.5">
-					<Label for="board-rows">Rows</Label>
+					<Label for="board-rows">{record.adaptiveGrid ? 'Maximum rows' : 'Rows'}</Label>
 					<Input
 						id="board-rows"
 						type="number"
@@ -186,6 +186,42 @@
 							patch('rowCount', Number((event.currentTarget as HTMLInputElement).value))}
 					/>
 				</div>
+
+				<div class="space-y-1.5 sm:col-span-2">
+					<div class="flex items-center gap-2">
+						<Switch
+							id="board-adaptive"
+							checked={record.adaptiveGrid}
+							onCheckedChange={(checked) => patch('adaptiveGrid', checked)}
+						/>
+						<Label for="board-adaptive">Adaptive grid</Label>
+					</div>
+					<Text class="text-xs text-muted-foreground">
+						Fits each page to the posts it holds, so there are no empty cells: pages are filled
+						evenly, and a row with fewer posts stretches them across the width.
+					</Text>
+				</div>
+
+				{#if record.adaptiveGrid}
+					<div class="space-y-1.5">
+						<Label for="board-minimum-columns">Minimum posts per row</Label>
+						<Input
+							id="board-minimum-columns"
+							type="number"
+							min="1"
+							max={record.columnCount}
+							value={record.minimumColumnCount}
+							onchange={(event: Event) =>
+								patch(
+									'minimumColumnCount',
+									Number((event.currentTarget as HTMLInputElement).value)
+								)}
+						/>
+						<Text class="text-xs text-muted-foreground">
+							Caps how wide one post can grow. A row with fewer posts is centred.
+						</Text>
+					</div>
+				{/if}
 
 				<div class="space-y-1.5">
 					<Label for="board-interval">Rotation interval (seconds)</Label>
@@ -249,6 +285,22 @@
 						onCheckedChange={(checked) => patch('showPlatformBadge', checked)}
 					/>
 					<Label for="show-platform">Platform badge</Label>
+				</div>
+				<div class="flex items-center gap-2">
+					<Switch
+						id="show-body"
+						checked={record.showBody}
+						onCheckedChange={(checked) => patch('showBody', checked)}
+					/>
+					<Label for="show-body">Caption</Label>
+				</div>
+				<div class="flex items-center gap-2">
+					<Switch
+						id="show-author"
+						checked={record.showAuthor}
+						onCheckedChange={(checked) => patch('showAuthor', checked)}
+					/>
+					<Label for="show-author">Author name</Label>
 				</div>
 			</Card.Content>
 		</Card.Root>

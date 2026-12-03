@@ -24,6 +24,7 @@ One social media post, however it arrived.
 | Engagement | `like_count`, `repost_count`, `reply_count`                                                                              |
 | Retrieval  | `resolution_state` (`pending`, `resolving`, `complete`, `failed`), `resolution_error`, `raw_payload`                     |
 | Review     | `review_state` (`pending`, `approved`, `rejected`, `archived`), `reviewed_at`, `review_note`, `starred`                  |
+| Display    | `body_hidden`, `author_hidden`: leave the text, or the author, off every output                                          |
 
 `unique(platform, platform_post_id)` means the same post cannot be ingested twice; pasting a link
 that is already in the library returns the existing record rather than a duplicate. Indexes cover
@@ -75,9 +76,17 @@ One video wall output: a grid shape, a rotation speed, and a look.
 | `rotation_interval_ms`                                           | 8000                  |
 | `transition` (`fade`, `slide`, `none`), `transition_duration_ms` | `fade`, 600           |
 | `show_metrics`, `show_timestamp`, `show_platform_badge`          | off, on, on           |
+| `show_body`, `show_author`                                       | on, on                |
+| `adaptive_grid`, `minimum_column_count`                          | off, 1                |
 | `submission_code_position` (`hidden`, or a corner)               | `hidden`              |
 | `theme`                                                          | `DEFAULT_BOARD_THEME` |
 | `is_live`                                                        | false                 |
+
+A post's text or author appears on an output only when the board shows it and the post does not
+hide it: the board switches act on every post, and the post flags on one post on every board.
+
+With `adaptive_grid` on, `column_count` and `row_count` are maximums and each page is fitted to the
+posts it holds; `$lib/board/arrangement.ts` describes how.
 
 `theme` is a JSON column holding a `BoardTheme`: background, surface, text and accent colours, a
 font family, a text scale and a corner radius. The output turns these into CSS custom

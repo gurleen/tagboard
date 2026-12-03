@@ -8,6 +8,7 @@
 	import { NonIdealState } from '$lib/components/ui/non-ideal-state/index.js';
 	import AddPostDialog from '$lib/components/add-post-dialog.svelte';
 	import PostCard from '$lib/components/post-card.svelte';
+	import PostDisplayControls from '$lib/components/post-display-controls.svelte';
 	import { queue } from '$lib/state/queue.svelte.js';
 	import { describeError } from '$lib/utils';
 	import type { PostRecord } from '$lib/database/records';
@@ -147,6 +148,7 @@
 							<StarIcon />
 							{item.starred ? 'Unstar' : 'Star'}
 						</Button>
+						<PostDisplayControls record={item} {change} />
 						{#if item.resolutionState === 'failed'}
 							<Button variant="ghost" size="sm" onclick={() => retry(item)}>
 								<RefreshCwIcon />

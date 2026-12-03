@@ -105,6 +105,12 @@
 				<Badge variant="outline">
 					{record.origin === 'upload' ? 'Submitted' : PLATFORM_LABELS[record.platform]}
 				</Badge>
+				{#if record.bodyHidden}
+					<Badge variant="secondary">Caption hidden</Badge>
+				{/if}
+				{#if record.authorHidden}
+					<Badge variant="secondary">Name hidden</Badge>
+				{/if}
 				<Badge variant={REVIEW_VARIANTS[record.reviewState]}>{record.reviewState}</Badge>
 			</div>
 		</div>

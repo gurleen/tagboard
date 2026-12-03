@@ -8,6 +8,7 @@
 	import * as Select from '$lib/components/ui/select/index.js';
 	import { NonIdealState } from '$lib/components/ui/non-ideal-state/index.js';
 	import PostCard from '$lib/components/post-card.svelte';
+	import PostDisplayControls from '$lib/components/post-display-controls.svelte';
 	import AddPostDialog from '$lib/components/add-post-dialog.svelte';
 	import { queue } from '$lib/state/queue.svelte.js';
 	import {
@@ -219,6 +220,8 @@
 							<StarIcon />
 							{item.starred ? 'Unstar' : 'Star'}
 						</Button>
+
+						<PostDisplayControls record={item} {change} />
 
 						<Button
 							variant="ghost"

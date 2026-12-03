@@ -445,6 +445,21 @@ export async function setStarred(postId: string, starred: boolean): Promise<void
 	await database().update(post).set({ starred }).where(eq(post.id, postId));
 }
 
+/** What an output leaves off a post; each field is optional and only the ones given change. */
+export type PostDisplayOptions = { bodyHidden?: boolean; authorHidden?: boolean };
+
+/**
+ * Hides or shows a post's text or author on every output. Writing the row
+ * advances `updatedAt`, which is what makes a running output redraw the post.
+ */
+export async function setDisplayOptions(
+	postId: string,
+	options: PostDisplayOptions
+): Promise<void> {
+	if (options.bodyHidden === undefined && options.authorHidden === undefined) return;
+	await database().update(post).set(options).where(eq(post.id, postId));
+}
+
 /**
  * Deletes a post and everything attached to it, stored media included.
  *

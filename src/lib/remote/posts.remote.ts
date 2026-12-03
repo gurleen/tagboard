@@ -65,4 +65,13 @@ export const setStarred = command(
 	({ postId, starred }) => posts.setStarred(postId, starred)
 );
 
+export const setDisplayOptions = command(
+	v.object({
+		postId: identifier,
+		bodyHidden: v.optional(v.boolean()),
+		authorHidden: v.optional(v.boolean())
+	}),
+	({ postId, ...options }) => posts.setDisplayOptions(postId, options)
+);
+
 export const deletePost = command(identifier, (postId) => posts.deletePost(postId));

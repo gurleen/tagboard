@@ -153,7 +153,7 @@ lib/server/database.ts     the Drizzle client
 lib/database/              schema, and the record shapes the client and server share
 lib/ingestion/             permalink parsing, used on both sides
 lib/media/                 media URLs and formatting
-lib/board/                 output URLs and the output's endpoint bindings
+lib/board/                 output URLs, the output's endpoint bindings, adaptive arrangement
 lib/submission/            the submission page's endpoint bindings and limits
 ```
 

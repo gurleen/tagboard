@@ -22,6 +22,10 @@
 	let avatarFailed = $state(false);
 	let attachmentFailed = $state(false);
 
+	/** The board hides a part for every post; a post can also hide its own. */
+	const showsBody = $derived(board.showBody && !record.bodyHidden && !!record.body);
+	const showsAuthor = $derived(board.showAuthor && !record.authorHidden);
+
 	const timestamp = $derived(
 		record.postedAt
 			? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
@@ -39,24 +43,28 @@
 </script>
 
 <article class="tile">
-	<header class="identity">
-		{#if avatarUrl && !avatarFailed}
-			<img class="avatar" src={avatarUrl} alt="" onerror={() => (avatarFailed = true)} />
-		{:else}
-			<div class="avatar initial">{record.authorName.charAt(0).toUpperCase()}</div>
-		{/if}
-		<div class="names">
-			<div class="name">{record.authorName}</div>
-			{#if record.authorHandle}
-				<div class="handle">{formatHandle(record.authorHandle)}</div>
+	{#if showsAuthor || board.showPlatformBadge}
+		<header class="identity">
+			{#if showsAuthor}
+				{#if avatarUrl && !avatarFailed}
+					<img class="avatar" src={avatarUrl} alt="" onerror={() => (avatarFailed = true)} />
+				{:else}
+					<div class="avatar initial">{record.authorName.charAt(0).toUpperCase()}</div>
+				{/if}
+				<div class="names">
+					<div class="name">{record.authorName}</div>
+					{#if record.authorHandle}
+						<div class="handle">{formatHandle(record.authorHandle)}</div>
+					{/if}
+				</div>
 			{/if}
-		</div>
-		{#if board.showPlatformBadge}
-			<div class="platform"><PlatformGlyph platform={record.platform} /></div>
-		{/if}
-	</header>
+			{#if board.showPlatformBadge}
+				<div class="platform"><PlatformGlyph platform={record.platform} /></div>
+			{/if}
+		</header>
+	{/if}
 
-	{#if record.body}
+	{#if showsBody}
 		<p class="body">{record.body}</p>
 	{/if}
 
@@ -154,6 +162,8 @@
 
 	.platform {
 		display: flex;
+		/* Stays at the right when the author is hidden and the glyph is alone. */
+		margin-left: auto;
 		flex-shrink: 0;
 		align-items: center;
 		font-size: 1.3em;
