@@ -12,7 +12,7 @@
 	<div>
 		<Text class="text-xl font-semibold sm:text-2xl">Help</Text>
 		<Text class="text-sm text-muted-foreground">
-			How Tagboard works, from collecting a post to putting it on the wall.
+			How to get posts from the internet onto the wall, and what to check when they don't show up.
 		</Text>
 	</div>
 
@@ -33,246 +33,217 @@
 		<section id="overview">
 			<h2>Overview</h2>
 			<p>
-				Tagboard collects social media posts, lets you review them, and shows the ones you approve
-				on a video wall or in OBS. Work moves through four stages:
+				Tagboard puts social media posts on a video wall or into OBS, but only the ones you've
+				approved. Posts come in from pasted X and Instagram links, from posts you write yourself,
+				and from photos the audience sends with their phones.
 			</p>
-			<ol>
-				<li>
-					<strong>Collect.</strong> Paste a link from X or Instagram, write a post yourself, or let the
-					audience send photos from their phones.
-				</li>
-				<li>
-					<strong>Review.</strong> Every new post waits in the
-					<a href={resolve('/')}>Review queue</a> until you approve or reject it.
-				</li>
-				<li>
-					<strong>Arrange.</strong> Add approved posts to a <a href={resolve('/boards')}>board</a>,
-					which sets the grid, timing and look.
-				</li>
-				<li>
-					<strong>Air.</strong> Put a board on air. Every output showing the on-air board picks it up
-					within a few seconds.
-				</li>
-			</ol>
 			<p>
-				Nothing reaches the wall without your approval, and approving a post does not put it on air
-				by itself. It also has to be added to the board that is on air.
+				Every new post lands in the <a href={resolve('/')}>Review queue</a>. Once you approve it,
+				add it to a <a href={resolve('/boards')}>board</a>, which decides the grid, the timing and
+				the look. Then put that board on air, and every output pointed at it picks up the change
+				within a few seconds.
+			</p>
+			<p>
+				The step people forget is the board. Approving a post makes it eligible, but it won't appear
+				on the wall until it's on the board that's on air.
 			</p>
 		</section>
 
 		<section id="adding-posts">
 			<h2>Adding posts</h2>
-			<p>Choose <strong>Add post</strong> in the Review queue. The dialog has two tabs.</p>
+			<p>Click <strong>Add post</strong> in the Review queue. The dialog has two tabs.</p>
 			<h3>Paste link</h3>
 			<p>
-				Paste one or more X or Instagram post links, one per line. Tagboard retrieves the author,
-				text and media for each. A link that is already in the library is not added twice.
+				Paste X or Instagram post links, one per line, and Tagboard fetches the author, text and
+				media for each. If a link is already in the library, you get the existing post back rather
+				than a duplicate.
 			</p>
 			<p>
-				If retrieval fails, the post is still saved with an error message, and you can choose
-				<strong>Retry</strong> on it later. Settings shows which retrieval providers are configured.
+				Sometimes a fetch fails. The post is saved anyway, with the error on it, and you can hit
+				Retry on it in the queue later. Settings lists which platforms Tagboard can fetch from.
 			</p>
 			<h3>Compose</h3>
 			<p>
-				Write a post by hand: an author, the text, and optionally a handle, avatar URL and media
-				URLs. Use it for a post a provider cannot retrieve, or for your own announcements.
+				For anything a link can't bring in, write the post yourself. You need an author and the
+				text; a handle, an avatar URL and media URLs are optional. It's also the quickest way to put
+				your own announcement on the wall.
 			</p>
 			<h3>Media</h3>
 			<p>
-				Avatars, photos and video are copied into Tagboard's storage after a post is added, so the
-				wall never depends on a platform's servers or loses an image when its link expires. A
-				<strong>Caching</strong> badge shows while downloads are running.
+				Tagboard copies each post's avatar, photos and video into its own storage after the post is
+				added. The wall plays from that copy, so it doesn't slow down when a platform is slow, and
+				an image doesn't vanish when its original link expires. While downloads are running, the
+				queue shows a Caching badge.
 			</p>
 		</section>
 
 		<section id="reviewing">
 			<h2>Reviewing posts</h2>
 			<p>
-				The <a href={resolve('/')}>Review queue</a> lists posts waiting for a decision, newest first.
-				The number beside it in the sidebar counts them.
+				The <a href={resolve('/')}>Review queue</a> shows posts waiting for a decision, newest first,
+				and the sidebar shows how many there are.
 			</p>
-			<ul>
-				<li>
-					<strong>Approve</strong> makes a post eligible for a board. <strong>Approve all</strong> approves
-					everything in the queue.
-				</li>
-				<li>
-					<strong>Reject</strong> keeps the record, so the same link is recognised if it is pasted again,
-					but it can never go on a board.
-				</li>
-				<li><strong>Star</strong> marks a post to come back to. It has no effect on the wall.</li>
-				<li>
-					<strong>Hide caption</strong> and <strong>Hide name</strong> leave the post's text, or its author's
-					name, handle and avatar, off every board. The post shows a badge while either is hidden.
-				</li>
-			</ul>
+			<p>
+				<strong>Approve</strong> makes a post eligible for a board, and Approve all does that for
+				the whole queue at once. <strong>Reject</strong> keeps it off every board for good. Tagboard keeps
+				the rejected post, though, so if someone pastes the same link again you won't have to judge it
+				twice.
+			</p>
+			<p>Star is just a bookmark for you. It doesn't change anything on the wall.</p>
+			<p>
+				If a post is fine but its caption isn't, use <strong>Hide caption</strong>. Hide name does
+				the same for the author's name, handle and avatar, which is handy when someone sends a photo
+				without wanting to be credited. Both apply on every board, and the post carries a badge
+				while either is on.
+			</p>
 		</section>
 
 		<section id="library">
 			<h2>Library</h2>
 			<p>
-				The <a href={resolve('/library')}>Library</a> holds every post, whatever its state. Search by
-				text, author or handle, and filter by review state or platform.
+				The <a href={resolve('/library')}>Library</a> has every post, approved or not. You can search
+				by text, author or handle, and filter by review state or platform.
 			</p>
-			<ul>
-				<li>
-					<strong>Add to board</strong> appears on approved posts and adds the post to the board chosen
-					at the top of the page.
-				</li>
-				<li><strong>Back to queue</strong> returns a post to pending for another look.</li>
-				<li><strong>Re-cache media</strong> retries downloads that failed.</li>
-				<li>
-					<strong>Delete</strong> removes a post and its stored media for good. Use Reject instead when
-					you only want it kept off the wall.
-				</li>
-			</ul>
+			<p>
+				This is where approved posts go onto boards. Pick a board at the top of the page, then click
+				Add to board on each post you want. A post that isn't approved yet has an Approve button
+				there instead.
+			</p>
+			<p>
+				Back to queue sends a post back for another look, and Re-cache media retries downloads that
+				failed. Delete removes the post and its stored media permanently. If you only want it off
+				the wall, Reject is the better choice, since Tagboard will still recognise the link.
+			</p>
 		</section>
 
 		<section id="boards">
 			<h2>Boards</h2>
 			<p>
-				A board is one look for the wall: which posts, in what order, how they are laid out and how
-				fast they rotate. Prepare several and switch between them during a show. Create one on the
-				<a href={resolve('/boards')}>Boards</a> page and open it to edit.
+				A board is one setup for the wall: the posts, their order, the layout and the speed. You can
+				keep several ready and switch between them during a show. Create one on the
+				<a href={resolve('/boards')}>Boards</a> page, then open it to edit.
 			</p>
 			<h3>Layout and timing</h3>
-			<ul>
-				<li>
-					<strong>Layout.</strong> <em>grid</em> shows columns × rows of posts, <em>carousel</em>
-					one row, and <em>single</em> one post at a time.
-				</li>
-				<li>
-					<strong>Rotation interval.</strong> How long each page stays up before the next. A board whose
-					posts fit on one page does not rotate.
-				</li>
-				<li><strong>Transition.</strong> Fade, slide, or cut between pages.</li>
-				<li>
-					<strong>Adaptive grid.</strong> Turns columns and rows into maximums and fits each page to
-					the posts it holds, so there are no empty cells. Posts are spread evenly across pages:
-					seven posts on a six-cell board show as four and three, not six and one. A row with fewer
-					posts stretches them across the width. <strong>Minimum posts per row</strong> caps how wide
-					one post can grow; a row with fewer posts than that is centred.
-				</li>
-			</ul>
+			<p>
+				The <em>grid</em> layout fills the screen with columns and rows of posts. <em>Carousel</em>
+				is a single row, and <em>single</em> shows one post at a time. The rotation interval is how long
+				each page stays up, and the transition is how one page gives way to the next. If every post fits
+				on one page, nothing rotates.
+			</p>
+			<p>
+				A fixed grid leaves holes when a page has fewer posts than cells. Turn on
+				<strong>Adaptive grid</strong> to stop that. Columns and rows then become upper limits, posts
+				are spread evenly across pages (seven posts on a six-cell board show as four and three, not six
+				and one), and a short row stretches its posts across the width.
+			</p>
+			<p>
+				A stretched post can get very wide, though. <strong>Minimum posts per row</strong> puts a cap
+				on that. A row with fewer posts than the minimum is centred instead, and that's the only time
+				an adaptive board leaves empty space.
+			</p>
 			<h3>Shown on each card</h3>
 			<p>
-				Switch engagement counts, the timestamp, the platform badge, the caption and the author name
-				on or off for every post on the board. A post's own Hide caption and Hide name settings
-				apply on top of these.
+				These switches turn the caption, author name, engagement counts, timestamp and platform
+				badge on or off for every post on the board. Hide caption and Hide name on a single post
+				still win: if either the board or the post hides something, it stays hidden.
 			</p>
 			<h3>Running order</h3>
 			<p>
-				Posts rotate in the order listed. Move them up or down, remove them from the board, or
-				<strong>pin</strong> one to keep it on every page while the others rotate around it.
+				Posts rotate in the order listed here. Move them up and down, or take them off the board. To
+				keep a post on screen the whole time, pin it, and the others rotate around it.
 			</p>
 		</section>
 
 		<section id="on-air">
 			<h2>Going on air</h2>
 			<p>
-				On the <a href={resolve('/boards')}>Boards</a> page, choose <strong>Put on air</strong> on a
-				board. One board is on air at a time, so this takes the previous one off.
-				<strong>Output</strong>
-				→
-				<strong>Take all boards off air</strong> clears the wall.
+				On the <a href={resolve('/boards')}>Boards</a> page, click <strong>Put on air</strong> on the
+				board you want. Only one board is on air at a time, so this replaces whatever was up before. To
+				clear the wall entirely, use Output → Take all boards off air.
 			</p>
 			<h3>Setting up OBS or a wall</h3>
 			<p>
-				Copy the on-air output URL from Settings, the Boards page, or <strong>Output</strong> →
-				<strong>Copy on-air output URL</strong>. In OBS, add a <strong>Browser</strong> source, paste
-				the URL, and set its size to the wall's resolution, such as 1920 × 1080. Any device that shows
-				a web page full screen works the same way.
+				Copy the on-air output URL. It's on the Settings and Boards pages, and under Output → Copy
+				on-air output URL. In OBS, add a Browser source, paste the URL, and set the source to the
+				wall's resolution, 1920 × 1080 for full HD. Any screen that can show a web page full screen
+				works the same way.
 			</p>
 			<p>
-				The on-air URL always follows whichever board is on air. Each board also has a URL of its
-				own, copied from its card, which always shows that board whether it is on air or not. Use it
-				for a second screen or to rehearse a board.
+				The on-air URL follows whichever board is on air, so you set OBS up once and switch boards
+				from the panel. Each board also has a URL of its own, on its card, that always shows that
+				board. It's useful for a second screen, or for checking a board before you put it on air.
 			</p>
 			<p>
-				Outputs check for changes every three seconds, so edits, approvals and board switches reach
-				the wall without reloading anything. If the connection drops, the wall keeps showing what it
-				has.
+				Outputs check for changes every three seconds. Edits, approvals and board switches show up
+				on their own, and if the connection drops, the wall keeps showing what it had.
 			</p>
 		</section>
 
 		<section id="submissions">
 			<h2>Public submissions</h2>
 			<p>
-				The audience can send a photo and a caption from their phones. Submissions arrive in the
-				Review queue marked <strong>Submitted</strong> and are treated like any other post: nothing goes
-				on air until you approve it and add it to a board.
-			</p>
-			<ol>
-				<li>
-					Open a board and choose a corner under <strong>Submission code</strong>. The output shows
-					a QR code there that opens the submission page.
-				</li>
-				<li>
-					In Settings, under <strong>Public submissions</strong>, make sure
-					<strong>Accept submissions</strong> is on. Turning it off hides the code and stops new photos
-					without changing the link.
-				</li>
-			</ol>
-			<p>
-				Photos are scaled down on the phone before sending, and the location and other details they
-				carry are removed. A name is optional; a sender who leaves it blank is credited as Guest.
+				People in the room can send you a photo and a caption by scanning a QR code on the wall. To
+				show the code, open a board and pick a corner under <strong>Submission code</strong>. Also
+				check that Accept submissions is on in Settings, under Public submissions.
 			</p>
 			<p>
-				<strong>Replace submission link</strong> in Settings makes every code already scanned stop working.
-				Outputs show the new code on their next check.
+				Submissions arrive in the Review queue with a Submitted badge, and from then on they're
+				ordinary posts. Nothing goes on air until you approve it and add it to a board.
+			</p>
+			<p>
+				The phone shrinks each photo before sending it and strips out the location and other details
+				cameras attach. Senders can leave their name blank, in which case the post is credited to
+				Guest.
+			</p>
+			<p>
+				Turning Accept submissions off hides the code and stops new photos, but keeps the link, so
+				you can turn it back on later. If the link has spread further than you'd like, use
+				<strong>Replace submission link</strong> instead. Every code scanned before then stops working,
+				and the wall shows the new one within a few seconds.
 			</p>
 		</section>
 
 		<section id="settings">
 			<h2>Settings</h2>
-			<ul>
-				<li>
-					<strong>Output key.</strong> Every output URL carries this key instead of a sign-in, because
-					OBS cannot sign in. Regenerating it stops every output URL copied before; paste the new ones
-					into OBS afterwards.
-				</li>
-				<li>
-					<strong>Public submissions.</strong> Open or close submissions, copy the submission link, or
-					replace it.
-				</li>
-				<li>
-					<strong>Retrieval providers.</strong> Shows which platforms can be retrieved from a pasted link.
-				</li>
-				<li>
-					<strong>Media storage.</strong> How much is stored, how many downloads are outstanding,
-					and
-					<strong>Download missing media</strong> to retry them all.
-				</li>
-			</ul>
-			<p>The sun and moon at the foot of the sidebar switch the panel between light and dark.</p>
+			<p>
+				OBS can't sign in, so every output URL carries an output key instead. Anyone with the URL
+				can watch that output and do nothing else. If a URL leaks, regenerate the key. Every output
+				URL issued before stops working, so you'll need to paste the new ones into OBS.
+			</p>
+			<p>
+				The same page lets you open, close or replace the submission link, and shows which platforms
+				Tagboard can fetch posts from. Under Media storage you can see how much is stored and how
+				many downloads are still outstanding. Download missing media retries all of them.
+			</p>
+			<p>The sun and moon at the bottom of the sidebar switch the panel between light and dark.</p>
 		</section>
 
 		<section id="troubleshooting">
 			<h2>Troubleshooting</h2>
 			<dl>
 				<dt>The output says the URL is not valid.</dt>
-				<dd>The output key was regenerated. Copy a fresh URL from Settings into OBS.</dd>
+				<dd>Someone regenerated the output key. Copy a fresh URL from Settings into OBS.</dd>
 				<dt>The output says no board is on air.</dt>
 				<dd>Put a board on air from the Boards page.</dd>
-				<dt>An approved post is not on the wall.</dt>
+				<dt>I approved a post and it isn't on the wall.</dt>
 				<dd>
-					Approving does not add a post to a board. Add it from the Library, and check that the
-					board it is on is the one on air.
+					Approving doesn't add it to a board. Add it from the Library, and make sure that board is
+					the one on air.
 				</dd>
-				<dt>A post shows initials instead of an avatar, or no photo.</dt>
+				<dt>A post shows initials instead of an avatar, or its photo is missing.</dt>
 				<dd>
-					Its media has not been stored yet or the download failed. Choose Re-cache media on the
-					post in the Library.
+					The media either hasn't downloaded yet or the download failed. Find the post in the
+					Library and click Re-cache media.
 				</dd>
-				<dt>A post shows no text or author.</dt>
+				<dt>A post is missing its text or author.</dt>
 				<dd>
-					Check the board's Caption and Author name switches, and whether the post has Hide caption
-					or Hide name on.
+					Check the board's Caption and Author name switches, then check whether the post itself has
+					its caption or name hidden.
 				</dd>
-				<dt>People cannot send photos.</dt>
+				<dt>People can't send photos.</dt>
 				<dd>
-					Check that Accept submissions is on in Settings and that the board shows a submission
-					code. A phone that scanned a code before the link was replaced needs to scan again.
+					Make sure Accept submissions is on in Settings and the board on air has a submission code
+					in a corner. If you replaced the link, anyone who scanned the old code has to scan again.
 				</dd>
 			</dl>
 		</section>
