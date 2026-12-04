@@ -10,8 +10,9 @@
 	import { Text } from '$lib/components/ui/text/index.js';
 	import BoardFrame from '$lib/components/board-frame.svelte';
 	import BoardStage from '$lib/components/board-stage.svelte';
+	import MediaPreview from '$lib/components/media-preview.svelte';
 	import { LIVE_OUTPUT_TARGET } from '$lib/board/output';
-	import type { ActiveOutputRecord } from '$lib/database/records';
+	import { attachmentsOf, type ActiveOutputRecord } from '$lib/database/records';
 	import { DEFAULT_BOARD_THEME } from '$lib/database/schema';
 	import { formatHandle } from '$lib/ingestion/permalink';
 	import { describeError } from '$lib/utils';
@@ -162,8 +163,18 @@
 							</Text>
 							<ol class="mt-1 divide-y divide-border">
 								{#each output.runningOrder as entry, index (entry.id)}
+									{@const attachment = attachmentsOf(entry.post)[0]}
 									<li class="flex items-center gap-3 py-2">
 										<span class="w-6 shrink-0 text-xs text-muted-foreground">{index + 1}</span>
+										<div class="flex w-20 shrink-0 justify-center">
+											{#if attachment}
+												<MediaPreview
+													asset={attachment}
+													class="max-h-12"
+													placeholderClass="size-12"
+												/>
+											{/if}
+										</div>
 										<div class="min-w-0 flex-1">
 											<div class="truncate text-sm font-medium">
 												{entry.post.authorName}

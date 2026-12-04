@@ -5,6 +5,7 @@
 	import { Icon } from '$lib/components/ui/icon/index.js';
 	import { Spinner } from '$lib/components/ui/spinner/index.js';
 	import MediaThumbnail from '$lib/components/media-thumbnail.svelte';
+	import MediaPreview from '$lib/components/media-preview.svelte';
 	import { formatHandle } from '$lib/ingestion/permalink';
 	import { attachmentsOf, avatarOf, type PostRecord } from '$lib/database/records';
 	import type { Platform, ReviewState } from '$lib/database/schema';
@@ -136,9 +137,9 @@
 		{/if}
 
 		{#if attachments.length > 0}
-			<div class="grid grid-cols-2 gap-2">
+			<div class="grid grid-cols-2 items-start gap-2">
 				{#each attachments as asset (asset.id)}
-					<MediaThumbnail {asset} class="aspect-video w-full rounded-sm" />
+					<MediaPreview {asset} class="max-h-80" />
 				{/each}
 			</div>
 		{/if}
