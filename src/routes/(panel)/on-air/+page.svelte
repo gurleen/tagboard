@@ -13,6 +13,7 @@
 	import { LIVE_OUTPUT_TARGET } from '$lib/board/output';
 	import type { ActiveOutputRecord } from '$lib/database/records';
 	import { DEFAULT_BOARD_THEME } from '$lib/database/schema';
+	import { formatHandle } from '$lib/ingestion/permalink';
 	import { describeError } from '$lib/utils';
 	import { listActiveOutputs, requestOutputReload } from '$lib/remote/outputs.remote';
 	import MonitorIcon from '@lucide/svelte/icons/monitor';
@@ -151,6 +152,42 @@
 							{/if}
 						</BoardFrame>
 					</div>
+
+					{#if output.runningOrder.length > 0}
+						{@const onScreen = new Set(output.entries.map((entry) => entry.id))}
+						<div class="mt-4">
+							<Text class="text-sm font-medium">
+								Running order · {output.runningOrder.length}
+								{output.runningOrder.length === 1 ? 'post' : 'posts'}
+							</Text>
+							<ol class="mt-1 divide-y divide-border">
+								{#each output.runningOrder as entry, index (entry.id)}
+									<li class="flex items-center gap-3 py-2">
+										<span class="w-6 shrink-0 text-xs text-muted-foreground">{index + 1}</span>
+										<div class="min-w-0 flex-1">
+											<div class="truncate text-sm font-medium">
+												{entry.post.authorName}
+												<span class="text-muted-foreground"
+													>{formatHandle(entry.post.authorHandle)}</span
+												>
+											</div>
+											<div class="truncate text-xs text-muted-foreground">{entry.post.body}</div>
+										</div>
+										<span class="shrink-0 text-xs text-muted-foreground">
+											Shown {entry.airCount}
+											{entry.airCount === 1 ? 'time' : 'times'}
+										</span>
+										{#if entry.pinned}
+											<Badge variant="warning">Pinned</Badge>
+										{/if}
+										{#if onScreen.has(entry.id)}
+											<Badge variant="success">On screen</Badge>
+										{/if}
+									</li>
+								{/each}
+							</ol>
+						</div>
+					{/if}
 				</Card.Content>
 			</Card.Root>
 		{/each}

@@ -22,12 +22,14 @@ export type BoardEntryRecord = BoardEntry & { post: PostRecord };
 export type BoardRecord = Board & { entries: BoardEntryRecord[] };
 
 /**
- * An output page that is open now, with the board it shows and the entries in
- * its cells, for the panel's on-air view.
+ * An output page that is open now, with the board it shows, the entries in its
+ * cells, and every entry it rotates through, for the panel's on-air view.
  */
 export type ActiveOutputRecord = Omit<OutputPresence, 'boardId' | 'entryIds'> & {
 	board: Board | null;
 	entries: BoardEntryRecord[];
+	/** The board's approved entries in running order: what the output rotates through. */
+	runningOrder: BoardEntryRecord[];
 };
 
 /** The post's avatar asset, if it has one. */

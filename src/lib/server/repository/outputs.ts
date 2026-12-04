@@ -74,18 +74,24 @@ export async function listActiveOutputs(): Promise<ActiveOutputRecord[]> {
 			.flat()
 			.map((row) => [row.id, row])
 	);
-	const entriesByBoard = new Map<string, Map<string, BoardEntryRecord>>();
+	// Only approved entries, as the output itself sees them; see `boardForTarget`.
+	const runningOrders = new Map<string, BoardEntryRecord[]>();
 	for (const boardId of boards.keys()) {
 		const entries = await listEntries(boardId);
-		entriesByBoard.set(boardId, new Map(entries.map((entry) => [entry.id, entry])));
+		runningOrders.set(
+			boardId,
+			entries.filter((entry) => entry.post.reviewState === 'approved')
+		);
 	}
 
 	return presences.map(({ boardId, entryIds, ...presence }) => {
-		const entries = boardId ? entriesByBoard.get(boardId) : undefined;
+		const runningOrder = (boardId && runningOrders.get(boardId)) || [];
+		const byId = new Map(runningOrder.map((entry) => [entry.id, entry]));
 		return {
 			...presence,
 			board: (boardId && boards.get(boardId)) || null,
-			entries: entries ? entryIds.flatMap((id) => entries.get(id) ?? []) : []
+			entries: entryIds.flatMap((id) => byId.get(id) ?? []),
+			runningOrder
 		};
 	});
 }
