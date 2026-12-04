@@ -23,6 +23,12 @@ const SUBMISSION_KEY_SETTING = 'submission_key';
 /** Whether the public submission page accepts photos. Open unless the operator closes it. */
 const SUBMISSIONS_OPEN_SETTING = 'submissions_open';
 
+/**
+ * When the operator last asked every output page to reload itself, as a
+ * millisecond timestamp. Outputs compare it with the value they first saw.
+ */
+const OUTPUT_RELOAD_REQUESTED_AT_SETTING = 'output_reload_requested_at';
+
 /** Random bytes in a generated key: 192 bits, rendered as 32 URL-safe characters. */
 const KEY_BYTE_LENGTH = 24;
 
@@ -64,6 +70,17 @@ export async function submissionsOpen(): Promise<boolean> {
 /** Opens or closes the public submission page. */
 export async function setSubmissionsOpen(open: boolean): Promise<void> {
 	await writeSetting(SUBMISSIONS_OPEN_SETTING, open);
+}
+
+/** When outputs were last asked to reload, or `null` if they never have been. */
+export async function outputReloadRequestedAt(): Promise<number | null> {
+	const value = await readSetting(OUTPUT_RELOAD_REQUESTED_AT_SETTING);
+	return typeof value === 'number' ? value : null;
+}
+
+/** Asks every open output page to reload itself on its next poll. */
+export async function requestOutputReload(): Promise<void> {
+	await writeSetting(OUTPUT_RELOAD_REQUESTED_AT_SETTING, Date.now());
 }
 
 async function ensureKey(name: string): Promise<string> {

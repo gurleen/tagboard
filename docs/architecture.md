@@ -33,6 +33,16 @@ actually changed, so an operator's edit reaches the wall without a channel betwe
 without tearing down tiles on every poll. A poll that fails changes nothing: a network blip does not
 blank the wall. It then reports what it put on screen to `/output/[target]/aired`.
 
+Each output runs its own rotation in the browser, so only the output knows what is in its cells. It
+posts them to `/output/[target]/presence` whenever they change and every ten seconds besides, and
+sends a closing report as a beacon when the page unloads. The panel's On air page reads these
+reports back and draws each open output in miniature with the same `BoardFrame` and `BoardStage`
+components the output uses.
+
+The state poll also carries `reloadRequestedAt`, the time the operator last pressed Reload outputs.
+An output remembers the value it first saw and reloads itself when it changes, which is how a new
+deployment or a stuck browser source is refreshed without anyone touching OBS.
+
 The state is serialised with devalue rather than JSON so timestamps arrive as `Date`, as they do in
 the panel.
 

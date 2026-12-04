@@ -10,13 +10,15 @@
 	import InboxIcon from '@lucide/svelte/icons/inbox';
 	import LibraryIcon from '@lucide/svelte/icons/library';
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
+	import MonitorIcon from '@lucide/svelte/icons/monitor';
 	import SettingsIcon from '@lucide/svelte/icons/settings';
 	import CircleHelpIcon from '@lucide/svelte/icons/circle-help';
 
 	const operationItems = [
 		{ title: 'Review queue', href: resolve('/'), icon: InboxIcon },
 		{ title: 'Library', href: resolve('/library'), icon: LibraryIcon },
-		{ title: 'Boards', href: resolve('/boards'), icon: LayoutGridIcon }
+		{ title: 'Boards', href: resolve('/boards'), icon: LayoutGridIcon },
+		{ title: 'On air', href: resolve('/on-air'), icon: MonitorIcon }
 	];
 
 	const systemItems = [

@@ -1,4 +1,4 @@
-import type { Board, BoardEntry, Media, Post } from './schema';
+import type { Board, BoardEntry, Media, OutputPresence, Post } from './schema';
 
 /**
  * Shapes the server hands to the panel and the output, and the pure helpers that
@@ -20,6 +20,15 @@ export type BoardEntryRecord = BoardEntry & { post: PostRecord };
 
 /** A board together with its ordered entries. */
 export type BoardRecord = Board & { entries: BoardEntryRecord[] };
+
+/**
+ * An output page that is open now, with the board it shows and the entries in
+ * its cells, for the panel's on-air view.
+ */
+export type ActiveOutputRecord = Omit<OutputPresence, 'boardId' | 'entryIds'> & {
+	board: Board | null;
+	entries: BoardEntryRecord[];
+};
 
 /** The post's avatar asset, if it has one. */
 export function avatarOf(record: PostRecord): Media | undefined {

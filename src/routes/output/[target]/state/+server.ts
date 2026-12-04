@@ -1,7 +1,11 @@
 import { stringify } from 'devalue';
 import type { OutputSnapshot } from '$lib/board/output';
 import { authorizeOutput, boardForTarget } from '$lib/server/output';
-import { submissionKey, submissionsOpen } from '$lib/server/repository/settings';
+import {
+	outputReloadRequestedAt,
+	submissionKey,
+	submissionsOpen
+} from '$lib/server/repository/settings';
 import type { RequestHandler } from './$types';
 
 /**
@@ -17,7 +21,8 @@ export const GET: RequestHandler = async ({ params, url }) => {
 	const showsCode = record && record.submissionCodePosition !== 'hidden';
 	const snapshot: OutputSnapshot = {
 		record,
-		submissionKey: showsCode && (await submissionsOpen()) ? await submissionKey() : null
+		submissionKey: showsCode && (await submissionsOpen()) ? await submissionKey() : null,
+		reloadRequestedAt: await outputReloadRequestedAt()
 	};
 
 	return new Response(stringify(snapshot), {

@@ -59,6 +59,8 @@
 	<Menubar.Menu>
 		<Menubar.Trigger>Output</Menubar.Trigger>
 		<Menubar.Content>
+			<Menubar.Item onSelect={() => goto(resolve('/on-air'))}>See what's on air</Menubar.Item>
+			<Menubar.Separator />
 			<Menubar.Item onSelect={copyLiveOutputUrl}>Copy on-air output URL</Menubar.Item>
 			<Menubar.Item onSelect={openLiveOutput}>Preview on-air output</Menubar.Item>
 			<Menubar.Separator />

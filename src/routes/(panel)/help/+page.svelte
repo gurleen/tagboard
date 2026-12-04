@@ -177,6 +177,17 @@
 				Outputs check for changes every three seconds. Edits, approvals and board switches show up
 				on their own, and if the connection drops, the wall keeps showing what it had.
 			</p>
+			<h3>Watching the wall</h3>
+			<p>
+				The <a href={resolve('/on-air')}>On air</a> page shows every output that's open right now, with
+				the posts it has on screen, and follows each swap. Each one says when it loaded and when it last
+				checked in. An output that stops checking in drops off after half a minute.
+			</p>
+			<p>
+				<strong>Reload outputs</strong> makes every open output reload itself within a few seconds, without
+				anyone touching OBS. Use it if a screen looks stuck, or after an update. The wall goes blank for
+				a moment while it reloads.
+			</p>
 		</section>
 
 		<section id="submissions">

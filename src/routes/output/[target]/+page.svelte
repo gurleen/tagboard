@@ -1,15 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import BoardPostTile from '$lib/components/board-post-tile.svelte';
+	import BoardFrame from '$lib/components/board-frame.svelte';
+	import BoardStage from '$lib/components/board-stage.svelte';
 	import SubmissionCode from '$lib/components/submission-code.svelte';
-	import { LIVE_OUTPUT_TARGET, readOutputState, recordOutputAired } from '$lib/board/output';
 	import {
-		rowColumnCount,
-		rowLengths,
-		splitIntoRows,
-		type ArrangementLimits
-	} from '$lib/board/arrangement';
+		LIVE_OUTPUT_TARGET,
+		PRESENCE_KEEPALIVE_INTERVAL_MS,
+		readOutputState,
+		recordOutputAired,
+		reportOutputClosed,
+		reportOutputPresence
+	} from '$lib/board/output';
 	import {
 		advanceRotation,
 		cellContents,
@@ -17,8 +19,7 @@
 		rotates,
 		type RotationPosition
 	} from '$lib/board/rotation';
-	import { swap, type SwapParameters } from '$lib/board/transitions';
-	import { pageSize, type BoardEntryRecord, type BoardRecord } from '$lib/database/records';
+	import { pageSize, type BoardRecord } from '$lib/database/records';
 	import { DEFAULT_BOARD_THEME, type BoardTheme } from '$lib/database/schema';
 
 	/**
@@ -34,6 +35,14 @@
 	/** `live`, or a board identifier; see `$lib/board/output`. */
 	const target = page.params.target!;
 	const key = page.url.searchParams.get('key') ?? '';
+
+	/**
+	 * Identifies this output to the panel's on-air view. Kept in session storage
+	 * so a reload of the same tab or browser source reports as the same output
+	 * rather than as a second one.
+	 */
+	const outputId = readOutputId();
+	const loadedAt = Date.now();
 
 	let record = $state<BoardRecord | null>(null);
 	/** Set when the board draws a submission QR code and submissions are open. */
@@ -55,6 +64,8 @@
 	 */
 	let pollsStarted = 0;
 	let latestAppliedPoll = 0;
+	/** The reload request in force when this page loaded; `undefined` until the first poll. */
+	let reloadRequestedAt: number | null | undefined;
 
 	const theme = $derived<BoardTheme>({ ...DEFAULT_BOARD_THEME, ...(record?.theme ?? {}) });
 
@@ -68,38 +79,12 @@
 
 	const rotating = $derived(rotates(rotatingEntries.length, rotatingSlotCount));
 
-	/** Adaptive arrangement applies to every layout but `single`, which is one post by definition. */
-	const adaptive = $derived(record ? record.adaptiveGrid && record.layout !== 'single' : false);
-
 	/** The post in each cell, pinned posts first. */
 	const visibleEntries = $derived.by(() => {
 		if (!record) return [];
 		if (rotatingSlotCount === 0) return pinnedEntries.slice(0, pageSize(record));
 		return [...pinnedEntries, ...cellContents(rotatingEntries, rotatingSlotCount, rotation)];
 	});
-
-	const swapParameters = $derived<SwapParameters>({
-		kind: record?.transition ?? 'fade',
-		duration: record?.transitionDurationMs ?? 0
-	});
-
-	const columnCount = $derived(
-		record ? (record.layout === 'single' ? 1 : Math.max(1, record.columnCount)) : 1
-	);
-	const rowCount = $derived(
-		record ? (record.layout === 'grid' ? Math.max(1, record.rowCount) : 1) : 1
-	);
-
-	const arrangementLimits = $derived<ArrangementLimits>({
-		maximumColumnCount: columnCount,
-		maximumRowCount: rowCount,
-		minimumColumnCount: record?.minimumColumnCount ?? 1
-	});
-
-	/** The current page split into rows, for an adaptive board. */
-	const visibleRows = $derived(
-		splitIntoRows(visibleEntries, rowLengths(visibleEntries.length, arrangementLimits))
-	);
 
 	/**
 	 * Reloads the board, replacing the local copy only when something the output
@@ -114,6 +99,14 @@
 		const state = await readOutputState(target, key);
 		if (sequence < latestAppliedPoll || state.status === 'unavailable') return;
 		latestAppliedPoll = sequence;
+
+		if (state.status === 'ready') {
+			if (reloadRequestedAt === undefined) reloadRequestedAt = state.reloadRequestedAt;
+			else if (state.reloadRequestedAt !== reloadRequestedAt) {
+				location.reload();
+				return;
+			}
+		}
 
 		loaded = true;
 		refused = state.status === 'refused';
@@ -154,6 +147,17 @@
 		recordOutputAired(target, key, entryIds).catch(() => {});
 	}
 
+	/** Tells the panel what is on this output. Failures here must never stop the rotation. */
+	function reportPresence() {
+		if (!loaded || refused) return;
+		reportOutputPresence(target, key, {
+			outputId,
+			boardId: record?.id ?? null,
+			entryIds: visibleEntries.map((entry) => entry.id),
+			loadedAt
+		}).catch(() => {});
+	}
+
 	/** Swaps the post that has been up longest for the next one in the running order. */
 	function advance() {
 		if (!rotating) return;
@@ -163,10 +167,30 @@
 		if (arrived) markAired([arrived.id]);
 	}
 
+	function readOutputId(): string {
+		const storageKey = `tagboard-output-${target}`;
+		try {
+			const stored = sessionStorage.getItem(storageKey);
+			if (stored) return stored;
+			const generated = crypto.randomUUID();
+			sessionStorage.setItem(storageKey, generated);
+			return generated;
+		} catch {
+			return crypto.randomUUID();
+		}
+	}
+
 	onMount(() => {
 		poll();
-		const timer = setInterval(poll, REVISION_POLL_INTERVAL_MS);
-		return () => clearInterval(timer);
+		const pollTimer = setInterval(poll, REVISION_POLL_INTERVAL_MS);
+		const keepaliveTimer = setInterval(reportPresence, PRESENCE_KEEPALIVE_INTERVAL_MS);
+		const close = () => reportOutputClosed(target, key, outputId);
+		addEventListener('pagehide', close);
+		return () => {
+			clearInterval(pollTimer);
+			clearInterval(keepaliveTimer);
+			removeEventListener('pagehide', close);
+		};
 	});
 
 	$effect(() => {
@@ -175,94 +199,53 @@
 		const timer = setInterval(advance, interval);
 		return () => clearInterval(timer);
 	});
+
+	// Reports as soon as the cells change, so the panel's view follows each swap.
+	$effect(() => {
+		visibleEntries.map((entry) => entry.id).join();
+		reportPresence();
+	});
 </script>
 
 <svelte:head>
 	<title>Tagboard Output</title>
 </svelte:head>
 
-<main
-	class="board"
-	style:--board-background={theme.backgroundColor}
-	style:--board-surface={theme.surfaceColor}
-	style:--board-text={theme.textColor}
-	style:--board-accent={theme.accentColor}
-	style:--board-radius="{theme.cornerRadiusPx}px"
-	style:font-family="{theme.fontFamily}, system-ui, sans-serif"
-	style:font-size="{0.9 * theme.textScale}vw"
->
-	{#if !loaded}
-		<!-- Nothing until the first poll answers. -->
-	{:else if refused}
-		<div class="standby">
-			<div class="standby-mark">Tagboard</div>
-			<div class="standby-note">
-				This output URL has expired. Copy a new one from the control panel.
-			</div>
-		</div>
-	{:else if !record}
-		<div class="standby">
-			<div class="standby-mark">Tagboard</div>
-			<div class="standby-note">
-				{target === LIVE_OUTPUT_TARGET ? 'No board is on air.' : 'This board no longer exists.'}
-			</div>
-		</div>
-	{:else if visibleEntries.length === 0}
-		<div class="standby">
-			<div class="standby-mark">{record.name}</div>
-			<div class="standby-note">This board has no posts yet.</div>
-		</div>
-	{:else}
-		<!--
-			Cells are keyed by position, not by post, so a cell stays put and only its
-			contents change: the post leaving and the one arriving overlap inside it for
-			the length of the transition.
-		-->
-		{#snippet cell(entry: BoardEntryRecord, board: BoardRecord)}
-			<div class="cell">
-				{#key entry.id}
-					<div class="slot" in:swap={swapParameters} out:swap={swapParameters}>
-						<BoardPostTile record={entry.post} {board} />
-					</div>
-				{/key}
-			</div>
-		{/snippet}
-
-		<div class="stage">
-			{#if adaptive}
-				<div
-					class="adaptive grid"
-					style:grid-template-rows="repeat({visibleRows.length}, minmax(0, 1fr))"
-				>
-					{#each visibleRows as row, rowIndex (rowIndex)}
-						<div class="row" style:--row-columns={rowColumnCount(row.length, arrangementLimits)}>
-							{#each row as entry, index (index)}
-								{@render cell(entry, record)}
-							{/each}
-						</div>
-					{/each}
+<main>
+	<BoardFrame {theme}>
+		{#if !loaded}
+			<!-- Nothing until the first poll answers. -->
+		{:else if refused}
+			<div class="standby">
+				<div class="standby-mark">Tagboard</div>
+				<div class="standby-note">
+					This output URL has expired. Copy a new one from the control panel.
 				</div>
-			{:else}
-				<div
-					class="grid"
-					style:grid-template-columns="repeat({columnCount}, minmax(0, 1fr))"
-					style:grid-template-rows="repeat({rowCount}, minmax(0, 1fr))"
-				>
-					{#each visibleEntries as entry, index (index)}
-						{@render cell(entry, record)}
-					{/each}
+			</div>
+		{:else if !record}
+			<div class="standby">
+				<div class="standby-mark">Tagboard</div>
+				<div class="standby-note">
+					{target === LIVE_OUTPUT_TARGET ? 'No board is on air.' : 'This board no longer exists.'}
 				</div>
-			{/if}
-		</div>
-	{/if}
+			</div>
+		{:else if visibleEntries.length === 0}
+			<div class="standby">
+				<div class="standby-mark">{record.name}</div>
+				<div class="standby-note">This board has no posts yet.</div>
+			</div>
+		{:else}
+			<BoardStage board={record} entries={visibleEntries} />
+		{/if}
 
-	{#if record && submissionKey && record.submissionCodePosition !== 'hidden'}
-		<SubmissionCode
-			position={record.submissionCodePosition}
-			size={record.submissionCodeSize}
-			{submissionKey}
-		/>
-	{/if}
+		{#if record && submissionKey && record.submissionCodePosition !== 'hidden'}
+			<SubmissionCode
+				position={record.submissionCodePosition}
+				size={record.submissionCodeSize}
+				{submissionKey}
+			/>
+		{/if}
+	</BoardFrame>
 </main>
 
 <style>
@@ -272,73 +255,9 @@
 		height: 100%;
 	}
 
-	.board {
-		position: relative;
+	main {
 		width: 100vw;
 		height: 100vh;
-		box-sizing: border-box;
-		padding: 1.2em;
-		background: var(--board-background);
-		color: var(--board-text);
-	}
-
-	.stage {
-		position: relative;
-		height: 100%;
-	}
-
-	/*
-	 * The grid is laid out against the stage rather than inside its flow. A grid
-	 * whose own height is a percentage of a content-sized parent has no definite
-	 * height to divide, so its `1fr` rows fall back to sizing themselves to the
-	 * tallest post in each one and the last row is pushed off the screen. Taken
-	 * out of flow against a stage of known height, the rows divide the screen as
-	 * configured.
-	 */
-	.grid {
-		position: absolute;
-		display: grid;
-		gap: 1em;
-		inset: 0;
-	}
-
-	/*
-	 * A cell is a fixed box the posts swap inside. Each post is drawn at the top of
-	 * it at its own height, and the outgoing and incoming posts are stacked over
-	 * each other while they swap. Anything that slides or zooms past the edge is
-	 * cut off at the cell rather than drawn over its neighbours.
-	 */
-	.cell {
-		position: relative;
-		min-width: 0;
-		min-height: 0;
-		overflow: hidden;
-	}
-
-	.slot {
-		position: absolute;
-		inset: 0;
-	}
-
-	/*
-	 * An adaptive grid is a column of rows, each as tall as the others. A row's
-	 * posts share its width equally, or a `--row-columns` share of it when the row
-	 * holds fewer posts than the minimum, centred.
-	 */
-	.adaptive {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.row {
-		display: flex;
-		min-height: 0;
-		justify-content: center;
-		gap: 1em;
-	}
-
-	.row > .cell {
-		height: 100%;
-		flex: 0 0 calc((100% - (var(--row-columns) - 1) * 1em) / var(--row-columns));
 	}
 
 	.standby {

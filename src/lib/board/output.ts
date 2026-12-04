@@ -21,6 +21,11 @@ export type OutputSnapshot = {
 	 * submissions are closed.
 	 */
 	submissionKey: string | null;
+	/**
+	 * When the operator last asked outputs to reload, as a millisecond timestamp.
+	 * An output reloads when this changes from the value it first saw.
+	 */
+	reloadRequestedAt: number | null;
 };
 
 /** What one poll of an output found. */
@@ -65,6 +70,41 @@ export async function recordOutputAired(
 	});
 }
 
-function endpoint(target: string, name: 'state' | 'aired'): string {
+function endpoint(target: string, name: 'state' | 'aired' | 'presence'): string {
 	return `/output/${encodeURIComponent(target)}/${name}`;
+}
+
+/** How often an output reports while nothing on it changes. */
+export const PRESENCE_KEEPALIVE_INTERVAL_MS = 10_000;
+
+/** What an output reports about itself; see `outputPresence` in the schema. */
+export type PresenceReport = {
+	outputId: string;
+	boardId: string | null;
+	entryIds: string[];
+	loadedAt: number;
+};
+
+/** Tells the server what this output is showing. */
+export async function reportOutputPresence(
+	target: string,
+	key: string,
+	report: PresenceReport
+): Promise<void> {
+	await fetch(`${endpoint(target, 'presence')}?key=${encodeURIComponent(key)}`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(report)
+	});
+}
+
+/**
+ * Tells the server this output is closing. Sent as a beacon, which the browser
+ * delivers even as the page unloads.
+ */
+export function reportOutputClosed(target: string, key: string, outputId: string): void {
+	navigator.sendBeacon(
+		`${endpoint(target, 'presence')}?key=${encodeURIComponent(key)}`,
+		new Blob([JSON.stringify({ outputId, closed: true })], { type: 'application/json' })
+	);
 }

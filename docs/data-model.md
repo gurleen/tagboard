@@ -113,15 +113,32 @@ A post's place on a board. Cascades from both sides.
 `unique(board_id, post_id)` — a post appears on a board once. Only approved posts can be added;
 `addPostsToBoard` refuses the rest, so nothing reaches air without a verdict.
 
+## `output_presence`
+
+What each open output page last reported showing, for the panel's On air page. One row per page,
+keyed by an identifier the page generates and keeps in session storage, so a reload reports as the
+same output.
+
+| Column                     | Purpose                                                  |
+| -------------------------- | -------------------------------------------------------- |
+| `target`                   | `live`, or the board identifier the page was opened with |
+| `board_id`                 | The board it is showing, or null                         |
+| `entry_ids`                | JSON array of the entries in its cells, pinned first     |
+| `loaded_at`, `reported_at` | When the page loaded, and when it last reported          |
+
+A row that has not reported for thirty seconds is treated as closed. Rows an hour old are deleted
+whenever another report arrives.
+
 ## `setting`
 
 A key–value table with a JSON value, for panel preferences that do not deserve a column.
 
-| Key                | Value                                                                  |
-| ------------------ | ---------------------------------------------------------------------- |
-| `output_key`       | The secret every output URL carries; generated on first use, see below |
-| `submission_key`   | The secret the public submission URL and its QR code carry             |
-| `submissions_open` | `false` once the operator closes submissions; open when absent         |
+| Key                          | Value                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `output_key`                 | The secret every output URL carries; generated on first use, see below |
+| `submission_key`             | The secret the public submission URL and its QR code carry             |
+| `submissions_open`           | `false` once the operator closes submissions; open when absent         |
+| `output_reload_requested_at` | When the operator last asked outputs to reload, in milliseconds        |
 
 `output_key` is what guards `/output/…`, which OBS loads and which cannot sit behind Cloudflare
 Access. It is 192 random bits, compared in constant time, and regenerated from Settings to revoke
