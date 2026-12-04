@@ -48,6 +48,13 @@
 	/** Where the rotation stands; see `$lib/board/rotation`. */
 	let rotation = $state<RotationPosition>(INITIAL_ROTATION_POSITION);
 	let signature = '';
+	/**
+	 * Polls are numbered as they start, and an answer older than one already
+	 * applied is dropped: a slow response from before an edit must not land after
+	 * a newer one and put a removed post back on the wall.
+	 */
+	let pollsStarted = 0;
+	let latestAppliedPoll = 0;
 
 	const theme = $derived<BoardTheme>({ ...DEFAULT_BOARD_THEME, ...(record?.theme ?? {}) });
 
@@ -103,8 +110,10 @@
 	 * blank the wall.
 	 */
 	async function poll() {
+		const sequence = ++pollsStarted;
 		const state = await readOutputState(target, key);
-		if (state.status === 'unavailable') return;
+		if (sequence < latestAppliedPoll || state.status === 'unavailable') return;
+		latestAppliedPoll = sequence;
 
 		loaded = true;
 		refused = state.status === 'refused';
@@ -113,8 +122,9 @@
 		const nextSignature = describe(next);
 		if (nextSignature === signature) return;
 
-		// The rotation keeps its place: a post added or removed elsewhere in the
-		// running order should not reshuffle every cell on the wall.
+		// The rotation keeps its counters rather than starting over, so the wall
+		// carries on from roughly where it was. Posts after a removed one in the
+		// running order do move up a cell.
 		signature = nextSignature;
 		record = next;
 		markAired(visibleEntries.map((entry) => entry.id));

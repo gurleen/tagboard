@@ -20,9 +20,18 @@ export async function authorizeOutput(url: URL): Promise<void> {
 /**
  * The board an output target shows: the one on air for {@link LIVE_OUTPUT_TARGET},
  * otherwise the board with that identifier. `null` when there is none.
+ *
+ * Only approved posts are included. A post can be rejected or sent back for
+ * review after it was added to a board; its entry stays in the running order,
+ * but it leaves the air at once rather than waiting for someone to remove it.
  */
-export function boardForTarget(target: string): Promise<BoardRecord | null> {
-	return target === LIVE_OUTPUT_TARGET ? liveBoard() : findBoard(target);
+export async function boardForTarget(target: string): Promise<BoardRecord | null> {
+	const record = await (target === LIVE_OUTPUT_TARGET ? liveBoard() : findBoard(target));
+	if (!record) return null;
+	return {
+		...record,
+		entries: record.entries.filter((entry) => entry.post.reviewState === 'approved')
+	};
 }
 
 /** The identifier of the board an output target shows, without reading the board. */

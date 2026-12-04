@@ -397,6 +397,9 @@
 									</div>
 									<div class="truncate text-xs text-muted-foreground">{entry.post.body}</div>
 								</div>
+								{#if entry.post.reviewState !== 'approved'}
+									<Badge variant="destructive">Off air: not approved</Badge>
+								{/if}
 								{#if entry.pinned}
 									<Badge variant="warning">Pinned</Badge>
 								{/if}

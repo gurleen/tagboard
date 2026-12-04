@@ -148,7 +148,9 @@
 			<h3>Running order</h3>
 			<p>
 				Posts rotate in the order listed here. Move them up and down, or take them off the board. To
-				keep a post on screen the whole time, pin it, and the others rotate around it.
+				keep a post on screen the whole time, pin it, and the others rotate around it. If you reject
+				a post that's on a board, it comes off the wall straight away and shows as
+				<em>Off air: not approved</em> here until you approve it again or remove it.
 			</p>
 		</section>
 
