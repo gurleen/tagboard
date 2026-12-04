@@ -14,6 +14,7 @@
 	import { submissionUrl as composeSubmissionUrl } from '$lib/submission/endpoints';
 	import { copyToClipboard } from '$lib/utils';
 	import BoardOutputCard from '$lib/components/board-output-card.svelte';
+	import OperatorsCard from '$lib/components/operators-card.svelte';
 	import { formatByteLength } from '$lib/media/asset';
 	import { describeError } from '$lib/utils';
 	import { cacheMediaForPost, listPosts, pendingMediaCount } from '$lib/remote/posts.remote';
@@ -125,6 +126,8 @@
 	</div>
 
 	<BoardOutputCard {outputKey} />
+
+	<OperatorsCard />
 
 	<Card.Root>
 		<Card.Header>

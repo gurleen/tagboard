@@ -32,6 +32,9 @@ export type ActiveOutputRecord = Omit<OutputPresence, 'boardId' | 'entryIds'> & 
 	runningOrder: BoardEntryRecord[];
 };
 
+/** Someone who can sign in to the control panel, as Settings lists them. */
+export type OperatorRecord = { id: string; name: string; email: string; createdAt: Date };
+
 /** The post's avatar asset, if it has one. */
 export function avatarOf(record: PostRecord): Media | undefined {
 	return record.media.find((asset) => asset.role === 'avatar');

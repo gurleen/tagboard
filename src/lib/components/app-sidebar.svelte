@@ -13,6 +13,10 @@
 	import MonitorIcon from '@lucide/svelte/icons/monitor';
 	import SettingsIcon from '@lucide/svelte/icons/settings';
 	import CircleHelpIcon from '@lucide/svelte/icons/circle-help';
+	import LogOutIcon from '@lucide/svelte/icons/log-out';
+	import { onMount } from 'svelte';
+	import { authenticationClient } from '$lib/authentication/client';
+	import { currentOperator } from '$lib/remote/operators.remote';
 
 	const operationItems = [
 		{ title: 'Review queue', href: resolve('/'), icon: InboxIcon },
@@ -25,6 +29,19 @@
 		{ title: 'Settings', href: resolve('/settings'), icon: SettingsIcon },
 		{ title: 'Help', href: resolve('/help'), icon: CircleHelpIcon }
 	];
+
+	let operatorEmail = $state<string | null>(null);
+
+	onMount(() => {
+		currentOperator()
+			.then((operator) => (operatorEmail = operator?.email ?? null))
+			.catch(() => {});
+	});
+
+	async function signOut() {
+		await authenticationClient.signOut();
+		location.href = resolve('/sign-in');
+	}
 
 	function isCurrent(href: string): boolean {
 		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
@@ -80,6 +97,15 @@
 	</Sidebar.Content>
 
 	<Sidebar.Footer>
+		<Sidebar.MenuButton onclick={signOut} tooltipContent="Sign out">
+			<LogOutIcon />
+			<span class="flex min-w-0 flex-col leading-tight">
+				<span>Sign out</span>
+				{#if operatorEmail}
+					<span class="truncate text-xs text-muted-foreground">{operatorEmail}</span>
+				{/if}
+			</span>
+		</Sidebar.MenuButton>
 		<Sidebar.MenuButton onclick={() => config.toggleColorScheme()}>
 			{#if config.colorScheme === 'dark'}
 				<MoonIcon />

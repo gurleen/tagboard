@@ -7,7 +7,7 @@ Cloudflare Worker that serves the client assets and runs every server route.
 
 | Audience | Routes                                  | Reached by                       | Guarded by               |
 | -------- | --------------------------------------- | -------------------------------- | ------------------------ |
-| Operator | `/`, `/library`, `/boards`, `/settings` | A browser                        | Cloudflare Access        |
+| Operator | `/`, `/library`, `/boards`, `/settings` | A browser                        | Signing in (Better Auth) |
 | Output   | `/output/[target]`, `/media/[name]`     | An OBS browser source, or a wall | The output key (`?key=`) |
 | Audience | `/submit`                               | A phone, from the wall's QR code | The submission key       |
 
@@ -46,25 +46,36 @@ deployment or a stuck browser source is refreshed without anyone touching OBS.
 The state is serialised with devalue rather than JSON so timestamps arrive as `Date`, as they do in
 the panel.
 
-### Access
+### Signing in
 
-Cloudflare Access is configured in the Zero Trust dashboard, not in this repository. The panel needs
-an Access application covering the whole hostname, plus a more specific application for each path
-an output needs, with a Bypass policy, since OBS cannot sign in. Access applies the most specific
-path that matches:
+Operators sign in with an email address and password, through Better Auth
+(`$lib/server/authentication.ts`). Better Auth serves its own endpoints under `/api/auth` and keeps
+its accounts in the `user`, `session`, `account`, `verification` and `rate_limit` tables.
 
-| Path              | Why it must bypass Access                                     |
-| ----------------- | ------------------------------------------------------------- |
-| `/output`         | The output page and its two endpoints                         |
-| `/media`          | The cached images and video a board shows                     |
-| `/submit`         | The public submission page and its two endpoints              |
-| `/_app/immutable` | The JavaScript and CSS bundles every page, outputs too, loads |
+`hooks.server.ts` is the guard. It hands `/api/auth` requests to Better Auth and lets the public
+paths through untouched; any other request needs a session, or a page load is redirected to
+`/sign-in` and a remote command is refused with 401.
 
-`/_app/remote`, where the panel's commands are served, must stay behind Access. A bypass on all of
-`/_app` would expose every command to anyone who found the URL.
+| Public path | Guarded by                                                       |
+| ----------- | ---------------------------------------------------------------- |
+| `/output`   | The output key, checked by each endpoint                         |
+| `/media`    | Nothing: copies of public posts named by unguessable identifiers |
+| `/submit`   | The submission key                                               |
+| `/sign-in`  | Nothing: the sign-in, first-account and set-password pages       |
 
-The output endpoints check the key themselves (`$lib/server/output.ts`); `/media` does not, because
-its assets are copies of public posts named by unguessable identifiers.
+There is no public sign-up. While no operator exists, the sign-in page creates the first one through
+`/sign-in/first-operator`, which refuses once any exists. Every later operator is invited from
+Settings: the account is created with a random password, and Better Auth's password reset emails
+them a link to choose one. The same link is how a forgotten password is reset. Every operator has
+the admin plugin's `admin` role and can invite or remove the others.
+
+Mail goes out through Cloudflare Email Service's `send_email` binding (`$lib/server/email.ts`), from
+`noreply@dragonstv.io`. The sending domain is onboarded in the dashboard (Compute → Email Service →
+Email Sending). Under `vite dev` the binding is simulated and messages are written to
+`.wrangler/tmp/email/` instead of sent.
+
+`AUTHENTICATION_SECRET` signs Better Auth's cookies and tokens. It is a Worker secret in production
+(`wrangler secret put AUTHENTICATION_SECRET`) and lives in the untracked `.dev.vars` locally.
 
 ### Public submissions
 

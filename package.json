@@ -56,6 +56,7 @@
 	},
 	"dependencies": {
 		"@tanstack/svelte-table": "^9.2.4",
+		"better-auth": "^1.7.29",
 		"devalue": "^6.0.3",
 		"linkedom": "^0.18.13",
 		"svelte-sonner": "^1.2.1",

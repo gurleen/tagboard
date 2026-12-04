@@ -6,7 +6,7 @@ import type { RequestHandler } from './$types';
 /**
  * Serves a cached asset out of R2.
  *
- * This route sits outside Cloudflare Access alongside `/output`, because OBS
+ * This route needs no sign-in, like `/output`, because OBS
  * loads the images and video a board shows. The assets are copies of public
  * posts, addressed by an unguessable media row identifier.
  *

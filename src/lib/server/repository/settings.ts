@@ -6,7 +6,7 @@ import { setting } from '$lib/database/schema';
  * The secret every output URL carries.
  *
  * An OBS browser source cannot sign in, so the output pages sit outside
- * Cloudflare Access and are guarded by this key instead. Regenerating it revokes
+ * the operator sign-in and are guarded by this key instead. Regenerating it revokes
  * every output URL copied before.
  */
 const OUTPUT_KEY_SETTING = 'output_key';

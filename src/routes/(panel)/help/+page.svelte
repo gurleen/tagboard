@@ -217,6 +217,19 @@
 
 		<section id="settings">
 			<h2>Settings</h2>
+			<h3>Operators</h3>
+			<p>
+				Everyone who uses the panel signs in with their own email and password. To add someone,
+				enter their name and email under <strong>Operators</strong> and click
+				<strong>Invite</strong>. They get an email with a link to set their password. The link lasts
+				three days; if it runs out, click <strong>Send password link</strong> next to their name. Removing
+				someone signs them out everywhere straight away.
+			</p>
+			<p>
+				If you forget your password, click <strong>Forgot your password?</strong> on the sign-in page
+				and we'll email you a link. Sign out from the bottom of the sidebar.
+			</p>
+			<h3>Output and submission keys</h3>
 			<p>
 				OBS can't sign in, so every output URL carries an output key instead. Anyone with the URL
 				can watch that output and do nothing else. If a URL leaks, regenerate the key. Every output

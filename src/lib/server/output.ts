@@ -7,7 +7,7 @@ import { isOutputKey } from '$lib/server/repository/settings';
 /**
  * Shared by the endpoints under `/output/[target]`, which are reached by OBS
  * rather than by the panel and so are guarded by the output key rather than by
- * Cloudflare Access.
+ * an operator sign-in.
  */
 
 /** Refuses the request unless it carries the current output key. */

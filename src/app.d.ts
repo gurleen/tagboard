@@ -1,11 +1,14 @@
-import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
+import type { D1Database, R2Bucket, SendEmail } from '@cloudflare/workers-types';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			/** The signed-in operator, set by `hooks.server.ts` on panel requests. */
+			operator: { id: string; email: string; name: string } | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 
@@ -20,6 +23,14 @@ declare global {
 				DATABASE: D1Database;
 				/** Cached avatars and attachments, keyed by `media.cached_path`. */
 				MEDIA: R2Bucket;
+				/** Cloudflare Email Service, which sends password links; see `$lib/server/email`. */
+				EMAIL: SendEmail;
+				/**
+				 * Signs and encrypts Better Auth's session cookies and tokens. A Worker
+				 * secret, set with `wrangler secret put AUTHENTICATION_SECRET`; locally,
+				 * in `.dev.vars`.
+				 */
+				AUTHENTICATION_SECRET: string;
 			};
 		}
 	}

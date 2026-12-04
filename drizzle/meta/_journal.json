@@ -36,6 +36,13 @@
       "when": 1796344535058,
       "tag": "0004_output_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796397558646,
+      "tag": "0005_operator_authentication",
+      "breakpoints": true
     }
   ]
 }

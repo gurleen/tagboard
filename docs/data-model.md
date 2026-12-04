@@ -141,5 +141,5 @@ A key–value table with a JSON value, for panel preferences that do not deserve
 | `output_reload_requested_at` | When the operator last asked outputs to reload, in milliseconds        |
 
 `output_key` is what guards `/output/…`, which OBS loads and which cannot sit behind Cloudflare
-Access. It is 192 random bits, compared in constant time, and regenerated from Settings to revoke
+sign-in. It is 192 random bits, compared in constant time, and regenerated from Settings to revoke
 every output URL issued before.

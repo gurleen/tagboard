@@ -24,6 +24,12 @@
 			"migrations_dir": "drizzle"
 		}
 	],
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"allowed_sender_addresses": ["noreply@dragonstv.io"]
+		}
+	],
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",

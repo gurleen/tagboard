@@ -12,7 +12,7 @@ import { isSubmissionKey, submissionsOpen } from '$lib/server/repository/setting
 /**
  * Shared by the endpoints under `/submit`, which are reached by anyone who scans
  * the QR code on the wall and so are guarded by the submission key rather than
- * by Cloudflare Access.
+ * by a sign-in.
  */
 
 /** Credited when the sender leaves their name blank. */

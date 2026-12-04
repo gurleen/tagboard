@@ -65,7 +65,9 @@ joining. This is deliberate; see the note on `attachMediaToAll` in
   code reads them with `bindings()` from `$lib/server/environment`.
 - The `nodejs_als` compatibility flag is what lets `getRequestEvent()` find the bindings after an
   `await`. Do not remove it.
-- `/output` and `/media` are public, guarded by the output key rather than Cloudflare Access. Anything
+- Every other path requires a signed-in operator; `hooks.server.ts` enforces it. See "Signing in" in
+  `docs/architecture.md`.
+- `/output` and `/media` are public, guarded by the output key rather than a sign-in. Anything
   added under them is reachable by anyone who has an output URL.
 - `/submit` is public too, guarded by the submission key, which the wall shows to the whole room as a
   QR code. Anything added under it is reachable by anyone who has seen the screen.
